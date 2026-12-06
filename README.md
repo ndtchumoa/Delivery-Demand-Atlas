@@ -8,6 +8,10 @@ Từ thư mục gốc, chạy `python -m http.server 8000 --directory demo` rồ
 
 Bộ lọc ngày, vùng và loại AOI cập nhật tổng đơn và lớp ô. Chọn một ô để xem số đơn từng ngày theo cùng bộ lọc. Chú giải dùng các khoảng số đơn cố định để đối chiếu màu giữa các lần lọc. Bộ đếm ngày cho biết số ngày có dữ liệu trong khoảng chọn. Nền bản đồ ghi công OpenStreetMap trực tiếp trên bản đồ.
 
+Trong **Số đơn theo ô**, bật **Ranh giới vùng quan sát** để xem đường bao hợp các ô có đơn của từng mã vùng trên toàn kỳ. Ô có đơn từ nhiều vùng được gạch chéo và có số đếm theo vùng khi chọn ô. Đường bao được suy ra từ dữ liệu đơn trên lưới H3. Biểu đồ cấp vùng dùng khoảng ngày và loại AOI đang lọc, đánh dấu những ngày đạt đỉnh trong khoảng chọn và để ngắt nét tại ngày thiếu quan sát.
+
+Trong **Tương quan giữa các vùng**, chọn vùng mốc, toàn kỳ hoặc 27/06–02/10, và mức số đơn hoặc thay đổi so với ngày lịch trước. Màu biểu diễn Pearson theo thang −1 đến 1, còn nút cặp vùng cho biết số ngày ghép và mở biểu đồ so sánh. Chế độ này sử dụng tất cả loại AOI và các đơn có tọa độ, độc lập với bộ lọc số đơn. Hệ số có thể đối chiếu với bảng tương quan của phân tích vùng khi toàn bộ đơn có tọa độ hợp lệ.
+
 ## Tái tạo phân tích
 
 Từ thư mục gốc, dùng Python 3.12 trở lên.

@@ -152,6 +152,7 @@ function initialize(geometry, demand) {
   }
   for (const id of [...regions].sort((a, b) => a - b)) region.add(new Option("Vùng " + id, id));
   for (const type of [...types].sort((a, b) => a - b)) aoi.add(new Option("Loại " + type, type));
+  const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update);
   el("filter_fields").disabled = false;
   el("map_subtitle").textContent = "Lưới H3 mức " + demand.h3_resolution;
 
@@ -168,6 +169,9 @@ function initialize(geometry, demand) {
   function updateDetail(result) {
     el("clear_cell").hidden = !selectedCell;
     el("chart_area").hidden = !selectedCell || !result;
+    const sharedNote = selectedCell && regional.showsBoundaries() ? regional.sharedDescription(selectedCell) : "";
+    el("shared_cell_note").hidden = !sharedNote || !result;
+    el("shared_cell_note").textContent = sharedNote ? "Đơn trong ô theo vùng · Toàn kỳ · " + sharedNote : "";
     if (!selectedCell) {
       el("cell_label").textContent = "Chọn một ô trên bản đồ để xem chuỗi ngày.";
       return;
@@ -200,15 +204,18 @@ function initialize(geometry, demand) {
 
   function renderCells(result) {
     visible.clearLayers();
-    if (!result) return;
-    const ids = new Set(result.cells.keys());
-    if (selectedCell && result.observed) ids.add(selectedCell);
+    if (regional.modeIsCorrelation()) return;
+    const ids = new Set(result?.cells.keys() || []);
+    if (regional.showsBoundaries()) for (const cell of regional.shared) ids.add(cell.id);
+    if (selectedCell && result?.observed) ids.add(selectedCell);
     visible.addData([...ids].map(id => features.get(id)));
     visible.eachLayer(layer => {
       const id = layer.feature.id;
-      const count = result.cells.get(id) || 0;
+      const count = result?.cells.get(id) || 0;
       layer.setStyle(styleCell(id, count));
-      const label = "Ô " + id + " · " + number.format(count) + " đơn";
+      const label = "Ô " + id + (result?.observed
+        ? " · " + number.format(count) + " đơn theo bộ lọc" : "")
+        + (regional.showsBoundaries() && regional.sharedDescription(id) ? " · Ô dùng chung" : "");
       const tip = document.createElement("span");
       tip.textContent = label;
       layer.bindTooltip(tip).on("click", () => updateSelection(id));
@@ -230,10 +237,11 @@ function initialize(geometry, demand) {
 
   function update() {
     if (!start.value || !finish.value || start.value < begin || finish.value > end || start.value > finish.value) {
-      status("invalid", "Chọn khoảng ngày hợp lệ từ " + formatDay(begin) + " đến " + formatDay(end) + ".");
+      status("invalid", "Chọn khoảng ngày hợp lệ từ " + formatDay(begin) + " đến " + formatDay(end) + ".", !regional.modeIsCorrelation());
       for (const id of ["order_total", "cell_total", "day_total"]) el(id).textContent = "—";
       renderCells(null);
       updateDetail(null);
+      regional.render(null);
       return;
     }
 
@@ -248,14 +256,15 @@ function initialize(geometry, demand) {
     const missing = days.length - observed;
     const missingNote = missing ? " " + missing + " ngày thiếu quan sát." : "";
     if (!observed) {
-      status("unobserved", "Khoảng ngày này thiếu quan sát.");
+      status("unobserved", "Khoảng ngày này thiếu quan sát.", !regional.modeIsCorrelation());
     } else if (!orders) {
-      status("empty", "Không có đơn theo bộ lọc đã chọn." + missingNote);
+      status("empty", "Không có đơn theo bộ lọc đã chọn." + missingNote, !regional.modeIsCorrelation());
     } else {
       status("ready", missing ? missingNote.trim() : "Tất cả ngày trong khoảng đều có dữ liệu.", false);
     }
     renderCells(result);
     updateDetail(result);
+    regional.render(result);
   }
 
   form.addEventListener("change", update);
