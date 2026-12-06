@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="./regional.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -55,26 +56,80 @@
           <div><h2 id="map_title">Phân bố số đơn</h2><p class="hint" id="map_subtitle">Lưới H3</p></div>
           <button id="fit_map" type="button" disabled>Về toàn vùng</button>
         </header>
+        <div class="map_controls">
+          <label>Hiển thị<select id="map_mode" disabled>
+            <option value="demand">Số đơn theo ô</option>
+            <option value="correlation">Tương quan giữa các vùng</option>
+          </select></label>
+          <label id="outline_control" class="check_control">
+            <input id="show_regions" type="checkbox" disabled> Ranh giới vùng quan sát
+          </label>
+          <fieldset id="correlation_controls" hidden>
+            <label>Vùng mốc<select id="reference_region"></select></label>
+            <label>Chuỗi so sánh<select id="correlation_transform">
+              <option value="level">Mức số đơn</option>
+              <option value="daily_change">Thay đổi so với ngày trước</option>
+            </select></label>
+            <label>Khoảng phân tích<select id="correlation_period">
+              <option value="full">Toàn kỳ</option>
+              <option value="stable">27/06–02/10</option>
+            </select></label>
+          </fieldset>
+        </div>
         <div class="map_frame">
           <div id="map" role="region" aria-label="Bản đồ số đơn theo ô H3"></div>
           <p id="map_notice" class="map_notice" hidden></p>
         </div>
-        <div class="map_footer">
+        <div class="map_footer" id="demand_legend">
           <span>Số đơn mỗi ô</span>
           <ul id="legend" aria-label="Chú giải số đơn"></ul>
         </div>
-        <p id="tile_status" class="hint tile_status" role="status" hidden>Nền OpenStreetMap tải chưa đầy đủ. Lớp số đơn vẫn dùng được.</p>
+        <div class="map_footer" id="correlation_legend" hidden>
+          <span>Hệ số Pearson</span>
+          <ul id="r_legend"></ul>
+          <span class="legend_item"><span class="swatch reference_swatch"></span>Vùng mốc</span>
+          <span class="legend_item"><span class="swatch unavailable_swatch"></span>Không tính được r</span>
+        </div>
+        <div class="map_footer boundary_footer" id="boundary_legend" hidden>
+          <span>Phạm vi vùng quan sát · Toàn kỳ</span>
+          <ul id="region_legend"></ul>
+          <span class="legend_item"><span class="swatch shared_swatch"></span>Ô có đơn từ nhiều vùng</span>
+        </div>
+        <p id="tile_status" class="hint tile_status" role="status" hidden>Nền OpenStreetMap tải chưa đầy đủ. Các lớp dữ liệu vẫn dùng được.</p>
       </section>
 
-      <section class="card detail" aria-labelledby="detail_title">
+      <section class="card detail" id="cell_detail" aria-labelledby="detail_title">
         <header class="card_header">
           <div><h2 id="detail_title">Số đơn theo ngày</h2><p class="hint" id="cell_label" aria-live="polite">Chọn một ô trên bản đồ để xem chuỗi ngày.</p></div>
           <button id="clear_cell" type="button" hidden>Bỏ chọn ô</button>
         </header>
         <div id="chart_area" hidden>
           <div id="chart"></div>
+          <p class="hint chart_key" id="shared_cell_note" hidden></p>
           <p class="hint chart_key"><span aria-hidden="true"></span> Vạch xám chỉ ngày thiếu quan sát. Ngày có 0 đơn nằm trên đường cơ sở.</p>
         </div>
+      </section>
+      <section class="card detail" id="region_detail" aria-labelledby="region_detail_title">
+        <header class="card_header regional_header">
+          <div><h2 id="region_detail_title">Số đơn theo ngày của vùng</h2>
+            <p class="hint" id="region_chart_status" role="status"></p></div>
+          <label>Vùng xem biểu đồ<select id="chart_region" disabled></select></label>
+        </header>
+        <div class="region_chart" id="region_chart"></div>
+        <p class="hint chart_key" id="region_chart_key" hidden><span class="peak_key" aria-hidden="true"></span>
+          Đỉnh số đơn. Khoảng ngắt chỉ ngày thiếu quan sát. Biểu đồ dùng khoảng ngày và loại AOI đang lọc.</p>
+      </section>
+
+      <section class="card detail" id="pair_detail" aria-labelledby="pair_detail_title" hidden>
+        <header class="card_header">
+          <div><h2 id="pair_detail_title">So sánh hai vùng</h2>
+            <p class="hint" id="correlation_scope"></p></div>
+        </header>
+        <p class="hint pair_scope">Dùng các tuỳ chọn tương quan phía trên bản đồ. Hệ số mô tả mức liên hệ tuyến tính giữa hai chuỗi.</p>
+        <div id="correlation_pairs" class="pair_buttons" role="group" aria-label="Chọn vùng để so sánh"></div>
+        <p id="pair_chart_status" class="hint pair_scope" role="status"></p>
+        <div class="region_chart" id="pair_chart"></div>
+        <div id="pair_chart_key" class="hint pair_key" hidden></div>
       </section>
     </div>
   </main>

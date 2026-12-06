@@ -59,6 +59,28 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .chart_key span { background: #dbe4df; vertical-align: text-bottom; }
 .chart_labels { display: flex; justify-content: space-between; padding: 3px 0 7px; color: var(--muted); font-size: .75rem; }
 .chart_labels span:nth-child(2) { text-align: center; }
+.map_controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; padding: 0 17px 13px; }
+.map_controls fieldset { display: flex; flex: 1 1 460px; flex-wrap: wrap; }
+.map_controls fieldset label { flex: 1 1 120px; }
+.check_control { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.check_control input { min-height: 0; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.map_footer ul { display: flex; flex-wrap: wrap; gap: 7px 14px; list-style: none; margin: 0; padding: 0; }
+.map_footer li, .legend_item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.map_footer > .legend_item { font-weight: 400; color: var(--muted); }
+.reference_swatch { background: #c3ded3; }
+.unavailable_swatch { background: #d5dce3; }
+.shared_swatch { background: repeating-linear-gradient(135deg, #65417e 0 1px, #fff 1px 4px); }
+.boundary_sample { display: inline-block; width: 16px; border-top: 2px solid; }
+.boundary_footer { border-top: 1px solid var(--line); }
+.regional_header label { flex: 0 1 164px; }
+.region_chart { padding: 0 13px; }
+.region_chart svg { width: 100%; max-height: 210px; display: block; }
+.chart_key .peak_key { background: #9d4214; border: 0; border-radius: 50%; width: 9px; height: 9px; vertical-align: baseline; }
+.pair_scope { padding: 0 17px 8px; }
+.pair_buttons { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 17px 10px; }
+.pair_buttons [aria-pressed="true"] { background: var(--accent); color: #fff; }
+.pair_key { display: flex; gap: 16px; padding: 0 17px 11px; }
+.pair_key span::before { content: ""; display: inline-block; width: 15px; border-top: 3px solid var(--series-color); margin-right: 5px; vertical-align: middle; }
 .page_footer { padding-bottom: 18px; color: var(--muted); font-size: .78rem; }
 .leaflet-container .leaflet-control-attribution { color: #253d37; background: #fffffff2; }
 .leaflet-container .leaflet-control-attribution a { color: #1a5243; }
