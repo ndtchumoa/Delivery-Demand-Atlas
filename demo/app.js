@@ -124,8 +124,7 @@ function initialize(geometry, demand) {
     map.fitBounds(bounds, { padding: [22, 22], maxZoom: 14 });
   }
   fitMap();
-  el("fit_map").addEventListener("click", fitMap);
-  el("fit_map").disabled = false;
+  const fitButton = el("fit_map");
 
   const visible = L.geoJSON().addTo(map);
   let selectedCell = null;
@@ -153,6 +152,13 @@ function initialize(geometry, demand) {
   for (const id of [...regions].sort((a, b) => a - b)) region.add(new Option("Vùng " + id, id));
   for (const type of [...types].sort((a, b) => a - b)) aoi.add(new Option("Loại " + type, type));
   const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update);
+  const delivery = configureDeliveryStops(map);
+  let demandView;
+  fitButton.addEventListener("click", () => {
+    if (regional.modeIsDelivery()) delivery.fit();
+    else fitMap();
+  });
+  fitButton.disabled = false;
   const footprints = indexDensity(features);
   el("filter_fields").disabled = false;
   el("map_subtitle").textContent = "Lưới H3 mức " + demand.h3_resolution;
@@ -244,6 +250,28 @@ function initialize(geometry, demand) {
   }
 
   function update() {
+    if (regional.modeIsDelivery()) {
+      if (!demandView) {
+        demandView = { center: map.getCenter(), zoom: map.getZoom() };
+        visible.clearLayers();
+        el("demand_sidebar").hidden = true;
+        el("map_notice").hidden = true;
+        fitButton.textContent = "Về toàn chuỗi";
+        regional.render(null);
+        map.invalidateSize({ pan: false });
+        delivery.show();
+      }
+      return;
+    }
+    if (demandView) {
+      delivery.hide();
+      el("demand_sidebar").hidden = false;
+      fitButton.textContent = "Về toàn vùng";
+      fitButton.disabled = false;
+      map.invalidateSize({ pan: false });
+      map.setView(demandView.center, demandView.zoom, { animate: false });
+      demandView = null;
+    }
     if (!start.value || !finish.value || start.value < begin || finish.value > end || start.value > finish.value) {
       status("invalid", "Chọn khoảng ngày hợp lệ từ " + formatDay(begin) + " đến " + formatDay(end) + ".", !regional.modeIsCorrelation());
       for (const id of ["order_total", "cell_total", "day_total"]) el(id).textContent = "—";

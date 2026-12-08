@@ -12,6 +12,7 @@
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./regional.js"></script>
   <script defer src="./density.js"></script>
+  <script defer src="./delivery_stops.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -24,7 +25,7 @@
   </header>
 
   <main class="wrap dashboard">
-    <aside aria-label="Bộ lọc và tổng quan">
+    <aside id="demand_sidebar" aria-label="Bộ lọc và tổng quan">
       <section class="card filters">
         <h2>Bộ lọc</h2>
         <form id="filters">
@@ -62,10 +63,20 @@
             <option value="demand">Số đơn theo ô</option>
             <option value="heatmap">Heatmap mật độ</option>
             <option value="correlation">Tương quan giữa các vùng</option>
+            <option value="delivery">Chuỗi điểm giao hàng</option>
           </select></label>
           <label id="outline_control" class="check_control">
             <input id="show_regions" type="checkbox" disabled> Ranh giới vùng quan sát
           </label>
+          <fieldset id="delivery_controls" hidden>
+            <label>Nhân viên giao hàng<select id="delivery_courier" disabled></select></label>
+            <label>Hoàn thành từ ngày<input id="delivery_start" type="date" disabled></label>
+            <label>Đến ngày<input id="delivery_end" type="date" disabled></label>
+            <div class="delivery_range" role="group" aria-label="Chọn nhanh khoảng ngày">
+              <button id="delivery_recent" type="button" aria-pressed="true" disabled>7 ngày có đơn gần nhất</button>
+              <button id="delivery_all_days" type="button" aria-pressed="false" disabled>Toàn kỳ</button>
+            </div>
+          </fieldset>
           <fieldset id="correlation_controls" hidden>
             <label>Vùng mốc<select id="reference_region"></select></label>
             <label>Chuỗi so sánh<select id="correlation_transform">
@@ -95,6 +106,9 @@
           <ul id="r_legend"></ul>
           <span class="legend_item"><span class="swatch reference_swatch"></span>Vùng mốc</span>
           <span class="legend_item"><span class="swatch unavailable_swatch"></span>Không tính được r</span>
+        </div>
+        <div class="map_footer" id="delivery_legend" hidden>
+          <p id="delivery_legend_note" class="hint">Điểm GPS tại thời điểm hoàn thành đơn.</p>
         </div>
         <div class="map_footer boundary_footer" id="boundary_legend" hidden>
           <span>Phạm vi vùng quan sát · Toàn kỳ</span>
@@ -130,6 +144,18 @@
           <ul id="weekday_chart" class="weekday_chart" aria-label="Số đơn trung bình và số ngày quan sát theo thứ"></ul>
           <p class="hint">Tính trên ngày có quan sát, kể cả ngày có 0 đơn theo bộ lọc. Dấu — chỉ thứ thiếu quan sát trong khoảng chọn.</p>
         </section>
+      </section>
+
+      <section class="card detail" id="delivery_detail" aria-labelledby="delivery_detail_title" hidden>
+        <header class="card_header">
+          <div><h2 id="delivery_detail_title">Đơn hoàn thành theo ngày</h2>
+            <p id="delivery_status" class="hint" role="status"></p>
+            <p id="delivery_summary" class="hint" role="status"></p></div>
+          <button id="delivery_clear_day" type="button" hidden>Xem tất cả ngày</button>
+        </header>
+        <ul id="delivery_days" class="delivery_days" aria-label="Chọn ngày để xem thứ tự giao"></ul>
+        <h3 id="delivery_stop_title" class="delivery_stop_title" hidden></h3>
+        <ol id="delivery_stop_list" class="delivery_stop_list" aria-label="Các đơn theo thứ tự hoàn thành"></ol>
       </section>
 
       <section class="card detail" id="pair_detail" aria-labelledby="pair_detail_title" hidden>

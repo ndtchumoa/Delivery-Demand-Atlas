@@ -259,8 +259,12 @@ function configureRegions(map, features, demand, calendar, controls, update) {
     return mode.value === "heatmap";
   }
 
+  function modeIsDelivery() {
+    return mode.value === "delivery";
+  }
+
   function showsBoundaries() {
-    return modeIsCorrelation() || outline.checked;
+    return !modeIsDelivery() && (modeIsCorrelation() || outline.checked);
   }
 
   function sharedDescription(cell) {
@@ -400,22 +404,26 @@ function configureRegions(map, features, demand, calendar, controls, update) {
   function render(result) {
     const correlation = modeIsCorrelation();
     const heatmap = modeIsHeatmap();
+    const delivery = modeIsDelivery();
     const titles = {
       demand: "Phân bố số đơn",
       heatmap: "Mật độ giao hàng",
       correlation: "Tương quan giữa các vùng",
+      delivery: "Chuỗi điểm giao hàng",
     };
     el("map_title").textContent = titles[mode.value];
     map.getContainer().setAttribute("aria-label", "Bản đồ · " + titles[mode.value]);
-    el("map_subtitle").textContent = correlation ? "Pearson theo vùng mốc" : "Lưới H3 mức " + demand.h3_resolution;
-    el("demand_legend").hidden = correlation || heatmap;
+    el("map_subtitle").textContent = delivery ? "Theo ngày hoàn thành và nhân viên giao hàng"
+      : correlation ? "Pearson theo vùng mốc" : "Lưới H3 mức " + demand.h3_resolution;
+    el("demand_legend").hidden = correlation || heatmap || delivery;
     el("density_legend").hidden = !heatmap;
-    for (const id of ["cell_detail", "region_detail", "outline_control"]) el(id).hidden = correlation;
+    for (const id of ["cell_detail", "region_detail", "outline_control"]) el(id).hidden = correlation || delivery;
+    for (const id of ["delivery_controls", "delivery_legend", "delivery_detail"]) el(id).hidden = !delivery;
     for (const id of ["correlation_controls", "correlation_legend", "pair_detail"]) el(id).hidden = !correlation;
     el("boundary_legend").hidden = !showsBoundaries();
     fills.clearLayers();
     if (correlation) renderCorrelation();
-    else renderRegionalChart(result);
+    else if (!delivery) renderRegionalChart(result);
     renderBoundaries(correlation ? reference.value : "");
   }
 
@@ -446,5 +454,5 @@ function configureRegions(map, features, demand, calendar, controls, update) {
   el("map_mode").disabled = false;
   outline.disabled = false;
   chartRegion.disabled = false;
-  return { render, modeIsCorrelation, modeIsHeatmap, showsBoundaries, shared, sharedDescription };
+  return { render, modeIsCorrelation, modeIsHeatmap, modeIsDelivery, showsBoundaries, shared, sharedDescription };
 }

@@ -14,6 +14,10 @@ Trong **Heatmap mật độ**, màu biểu diễn số đơn trên km² mỗi ng
 
 Trong **Tương quan giữa các vùng**, chọn vùng mốc, toàn kỳ hoặc 27/06–02/10, và mức số đơn hoặc thay đổi so với ngày lịch trước. Màu biểu diễn Pearson theo thang −1 đến 1, còn nút cặp vùng cho biết số ngày ghép và mở biểu đồ so sánh. Chế độ này sử dụng tất cả loại AOI và các đơn có tọa độ, độc lập với bộ lọc số đơn. Hệ số có thể đối chiếu với bảng tương quan của phân tích vùng khi toàn bộ đơn có tọa độ hợp lệ.
 
+Trong **Chuỗi điểm giao hàng**, chọn nhân viên và khoảng ngày hoàn thành. **7 ngày có đơn gần nhất** chọn theo nhân viên. **Toàn kỳ** mở toàn bộ kỳ dữ liệu. Với **Tất cả nhân viên**, bản đồ gộp điểm theo mức thu phóng. Chọn một cụm để xem gần hơn.
+
+Các chuỗi được lập riêng theo ngày hoàn thành và nhân viên. Khi có tối đa tám ngày, mỗi ngày dùng một màu. Với khoảng dài hơn, chọn một ngày trong danh sách để làm nổi chuỗi. Chuỗi đã chọn hiển thị số thứ tự, điểm đầu/cuối và mũi tên theo chiều hoàn thành. Bấm vào điểm hoặc dòng trong danh sách để xem giờ hoàn thành và thời gian từ đơn trước. Nét đứt biểu diễn thứ tự giữa các sự kiện có GPS hợp lệ. Bộ lọc ngày tiếp nhận, vùng và AOI áp dụng cho các chế độ phân tích nhu cầu.
+
 ## Tái tạo phân tích
 
 Từ thư mục gốc, dùng Python 3.12 trở lên.
@@ -23,6 +27,7 @@ python -m pip install -r requirements.txt
 python -m src.regional_time_series
 python -m src.spatial_aggregation
 python -m src.map_data
+python -m src.delivery_stops
 python -m unittest discover -s tests -v
 ```
 
@@ -49,8 +54,11 @@ Lệnh `python -m src.map_data` xuất H3 mức 8 vào [demo/data](demo/data).
 | --- | --- |
 | [h3_cells.geojson](demo/data/h3_cells.geojson) | Một đa giác cho mỗi ô có đơn. Trường `id` là mã H3 dùng để nối với dữ liệu đếm. |
 | [daily_cell_demand.json](demo/data/daily_cell_demand.json) | Lịch quan sát và số đơn tổng hợp theo ngày tiếp nhận, ô H3, vùng và loại AOI. |
+| [delivery_stops.json](demo/data/delivery_stops.json) | Sự kiện hoàn thành theo ngày và nhân viên, với giờ hoàn thành và GPS tại sự kiện. |
 
 Trong phần `orders_by_date`, mỗi dòng có thứ tự `[h3_cell, region_id, aoi_type, orders]` và chỉ xuất khi số đơn dương. Với ngày có cờ `calendar` là `true`, tổ hợp bộ lọc không có dòng tương ứng có 0 đơn được vẽ. Ngày có cờ `false` thiếu quan sát cấp thành phố. Năm 2022 là quy ước kỹ thuật của dữ liệu.
+
+Lệnh `python -m src.delivery_stops` xuất các sự kiện theo trường `delivery_time` và tọa độ `delivery_gps_lat/lng`. Tọa độ thiếu, ngoài miền hoặc gần (0, 0) được lưu dưới dạng trống để chuỗi ngắt tại điểm đó. Khi nhiều đơn cùng giờ hoàn thành, bản đồ hiển thị các điểm và ngắt nét nối quanh nhóm đó. Các đoạn thẳng chỉ biểu diễn thứ tự quan sát giữa các điểm.
 
 ## Tài liệu
 
