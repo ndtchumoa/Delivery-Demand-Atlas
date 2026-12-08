@@ -74,6 +74,50 @@ function regionalSeries(demand, days, regions, aoi = "") {
   });
 }
 
+const weekdayLabels = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
+const weekdayMeanNumber = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
+function weekdaySummary(series, region) {
+  const weekdays = weekdayLabels.map(label => ({ label, total: 0, days: 0 }));
+  for (const { day, values } of series) {
+    const value = values.get(region);
+    if (!Number.isFinite(value)) continue;
+    const index = (new Date(day).getUTCDay() + 6) % 7;
+    weekdays[index].total += value;
+    weekdays[index].days++;
+  }
+  return weekdays.map(({ label, total, days }) => ({
+    label, days, mean: days ? total / days : null,
+  }));
+}
+
+function drawWeekdayChart(container, weekdays, color) {
+  const max = Math.max(1, ...weekdays.map(({ mean }) => mean ?? 0));
+  container.replaceChildren();
+  for (const { label, days, mean } of weekdays) {
+    const column = document.createElement("li");
+    const weekday = document.createElement("span");
+    weekday.textContent = label;
+    const amount = document.createElement("strong");
+    amount.textContent = mean === null ? "—" : weekdayMeanNumber.format(mean);
+    const track = document.createElement("span");
+    track.className = "weekday_track";
+    track.setAttribute("aria-hidden", "true");
+    if (mean > 0) {
+      const bar = document.createElement("span");
+      bar.className = "weekday_bar";
+      bar.style.setProperty("--bar-height", (mean / max * 100) + "%");
+      bar.style.setProperty("--bar-color", color);
+      track.append(bar);
+    }
+    const count = document.createElement("span");
+    count.className = "weekday_count";
+    count.textContent = number.format(days) + " ngày";
+    column.append(weekday, amount, track, count);
+    container.append(column);
+  }
+}
+
 function dailyChange(series) {
   return series.map(({ day, values }, index) => ({
     day,
@@ -211,6 +255,10 @@ function configureRegions(map, features, demand, calendar, controls, update) {
     return mode.value === "correlation";
   }
 
+  function modeIsHeatmap() {
+    return mode.value === "heatmap";
+  }
+
   function showsBoundaries() {
     return modeIsCorrelation() || outline.checked;
   }
@@ -268,6 +316,8 @@ function configureRegions(map, features, demand, calendar, controls, update) {
     }
     el("region_chart_status").textContent = note;
     el("region_chart_key").hidden = !visible;
+    el("weekday_section").hidden = !result;
+    if (result) drawWeekdayChart(el("weekday_chart"), weekdaySummary(series, region), styles.get(region).color);
   }
 
   function renderCorrelation() {
@@ -349,11 +399,18 @@ function configureRegions(map, features, demand, calendar, controls, update) {
 
   function render(result) {
     const correlation = modeIsCorrelation();
-    el("map_title").textContent = correlation ? "Tương quan giữa các vùng" : "Phân bố số đơn";
-    map.getContainer().setAttribute("aria-label", correlation
-      ? "Bản đồ hệ số tương quan theo vùng" : "Bản đồ số đơn theo ô H3");
+    const heatmap = modeIsHeatmap();
+    const titles = {
+      demand: "Phân bố số đơn",
+      heatmap: "Mật độ giao hàng",
+      correlation: "Tương quan giữa các vùng",
+    };
+    el("map_title").textContent = titles[mode.value];
+    map.getContainer().setAttribute("aria-label", "Bản đồ · " + titles[mode.value]);
     el("map_subtitle").textContent = correlation ? "Pearson theo vùng mốc" : "Lưới H3 mức " + demand.h3_resolution;
-    for (const id of ["demand_legend", "cell_detail", "region_detail", "outline_control"]) el(id).hidden = correlation;
+    el("demand_legend").hidden = correlation || heatmap;
+    el("density_legend").hidden = !heatmap;
+    for (const id of ["cell_detail", "region_detail", "outline_control"]) el(id).hidden = correlation;
     for (const id of ["correlation_controls", "correlation_legend", "pair_detail"]) el(id).hidden = !correlation;
     el("boundary_legend").hidden = !showsBoundaries();
     fills.clearLayers();
@@ -389,5 +446,5 @@ function configureRegions(map, features, demand, calendar, controls, update) {
   el("map_mode").disabled = false;
   outline.disabled = false;
   chartRegion.disabled = false;
-  return { render, modeIsCorrelation, showsBoundaries, shared, sharedDescription };
+  return { render, modeIsCorrelation, modeIsHeatmap, showsBoundaries, shared, sharedDescription };
 }

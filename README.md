@@ -1,14 +1,16 @@
 # Atlas nhu cầu giao hàng chặng cuối tại Jilin
 
-Đồ án MI3380 phân tích số đơn tiếp nhận theo ngày của bốn vùng trong LaDe-D Jilin. Repo có quy trình tái tạo phân tích đa chuỗi và so sánh độ phân giải H3. Bản demo hiển thị số đơn theo ô H3 trên nền OpenStreetMap.
+Đồ án MI3380 phân tích số đơn tiếp nhận theo ngày của bốn vùng trong LaDe-D Jilin. Repo có quy trình tái tạo phân tích đa chuỗi và so sánh độ phân giải H3. Bản demo hiển thị số đơn và mật độ giao hàng theo ô H3 trên nền OpenStreetMap.
 
 ## Mở bản đồ
 
 Từ thư mục gốc, chạy `python -m http.server 8000 --directory demo` rồi mở [http://localhost:8000](http://localhost:8000). Trình duyệt cần kết nối Internet để tải Leaflet 1.9.4 và nền OpenStreetMap.
 
-Bộ lọc ngày, vùng và loại AOI cập nhật tổng đơn và lớp ô. Chọn một ô để xem số đơn từng ngày theo cùng bộ lọc. Chú giải dùng các khoảng số đơn cố định để đối chiếu màu giữa các lần lọc. Bộ đếm ngày cho biết số ngày có dữ liệu trong khoảng chọn. Nền bản đồ ghi công OpenStreetMap trực tiếp trên bản đồ.
+Bộ lọc ngày, vùng và loại AOI cập nhật tổng đơn và lớp ô. Chọn một ô để xem số đơn từng ngày theo cùng bộ lọc. Chú giải dùng các khoảng số đơn cố định để đối chiếu màu giữa các lần lọc. Bộ đếm ngày cho biết số ngày có dữ liệu trong khoảng chọn. Cuộn chuột hoặc dùng hai ngón trên bàn di chuột để thu phóng. Nút **Về toàn vùng** đưa bản đồ về phạm vi quan sát ban đầu. Nền bản đồ ghi công OpenStreetMap trực tiếp trên bản đồ.
 
-Trong **Số đơn theo ô**, bật **Ranh giới vùng quan sát** để xem đường bao hợp các ô có đơn của từng mã vùng trên toàn kỳ. Ô có đơn từ nhiều vùng được gạch chéo và có số đếm theo vùng khi chọn ô. Đường bao được suy ra từ dữ liệu đơn trên lưới H3. Biểu đồ cấp vùng dùng khoảng ngày và loại AOI đang lọc, đánh dấu những ngày đạt đỉnh trong khoảng chọn và để ngắt nét tại ngày thiếu quan sát.
+Trong **Số đơn theo ô**, bật **Ranh giới vùng quan sát** để xem đường bao hợp các ô có đơn của từng mã vùng trên toàn kỳ. Ô có đơn từ nhiều vùng được gạch chéo và có số đếm theo vùng khi chọn ô. Đường bao được suy ra từ dữ liệu đơn trên lưới H3. Biểu đồ cấp vùng dùng khoảng ngày và loại AOI đang lọc, đánh dấu những ngày đạt đỉnh trong khoảng chọn và để ngắt nét tại ngày thiếu quan sát. Biểu đồ theo thứ dùng cùng vùng, khoảng ngày và loại AOI, hiển thị trung bình từ thứ Hai đến Chủ nhật và số ngày đóng góp vào mỗi giá trị. Ngày có quan sát và 0 đơn theo bộ lọc được tính vào trung bình.
+
+Trong **Heatmap mật độ**, màu biểu diễn số đơn trên km² mỗi ngày quan sát theo bộ lọc ngày, vùng và AOI. Giá trị mỗi ô là tổng số đơn có trọng số chia cho tổng diện tích ô có cùng trọng số và số ngày quan sát. Trọng số Gaussian có độ lệch chuẩn 0,75 km, lấy các ô cách tâm không quá 2,25 km. Diện tích được ước tính từ đa giác H3. Phạm vi tính gồm các ô H3 có đơn trên toàn kỳ và giữ cố định cùng thang màu khi đổi bộ lọc. Rê chuột vào ô để xem mật độ làm mượt và số đơn thực tế theo bộ lọc.
 
 Trong **Tương quan giữa các vùng**, chọn vùng mốc, toàn kỳ hoặc 27/06–02/10, và mức số đơn hoặc thay đổi so với ngày lịch trước. Màu biểu diễn Pearson theo thang −1 đến 1, còn nút cặp vùng cho biết số ngày ghép và mở biểu đồ so sánh. Chế độ này sử dụng tất cả loại AOI và các đơn có tọa độ, độc lập với bộ lọc số đơn. Hệ số có thể đối chiếu với bảng tương quan của phân tích vùng khi toàn bộ đơn có tọa độ hợp lệ.
 
