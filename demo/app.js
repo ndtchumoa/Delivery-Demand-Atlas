@@ -108,7 +108,7 @@ function initialize(geometry, demand) {
   const begin = calendar[0];
   const end = calendar.at(-1);
   const features = new Map(geometry.features.map(feature => [feature.id, feature]));
-  const map = L.map("map", { scrollWheelZoom: false, minZoom: 3, zoomSnap: .25 });
+  const map = L.map("map", { scrollWheelZoom: true, touchZoom: true, minZoom: 3, zoomSnap: .25 });
   const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -153,17 +153,20 @@ function initialize(geometry, demand) {
   for (const id of [...regions].sort((a, b) => a - b)) region.add(new Option("Vùng " + id, id));
   for (const type of [...types].sort((a, b) => a - b)) aoi.add(new Option("Loại " + type, type));
   const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update);
+  const footprints = indexDensity(features);
   el("filter_fields").disabled = false;
   el("map_subtitle").textContent = "Lưới H3 mức " + demand.h3_resolution;
 
-  for (const bin of bins) {
-    const item = document.createElement("li");
-    const swatch = document.createElement("span");
-    swatch.className = "swatch";
-    swatch.style.backgroundColor = bin.color;
-    swatch.setAttribute("aria-hidden", "true");
-    item.append(swatch, bin.label);
-    el("legend").append(item);
+  for (const [id, entries] of [["legend", bins], ["heat_legend", densityBins]]) {
+    for (const bin of entries) {
+      const item = document.createElement("li");
+      const swatch = document.createElement("span");
+      swatch.className = "swatch";
+      swatch.style.backgroundColor = bin.color;
+      swatch.setAttribute("aria-hidden", "true");
+      item.append(swatch, bin.label);
+      el(id).append(item);
+    }
   }
 
   function updateDetail(result) {
@@ -183,14 +186,14 @@ function initialize(geometry, demand) {
     drawChart(result ? result.selectedDaily : []);
   }
 
-  function styleCell(cell, count) {
+  function styleCell(cell, value, heatmap) {
     const active = selectedCell === cell;
-    const bin = bins.find(entry => count <= entry.max);
+    const bin = (heatmap ? densityBins : bins).find(entry => value <= entry.max);
     return {
       color: active ? "#9d4214" : "#285748",
-      weight: active ? 3 : 1,
+      weight: active ? 3 : heatmap && value ? 0 : 1,
       fillColor: bin.color,
-      fillOpacity: count ? .82 : 0,
+      fillOpacity: value ? (heatmap ? .9 : .82) : 0,
       opacity: 1,
     };
   }
@@ -205,16 +208,21 @@ function initialize(geometry, demand) {
   function renderCells(result) {
     visible.clearLayers();
     if (regional.modeIsCorrelation()) return;
-    const ids = new Set(result?.cells.keys() || []);
+    const heatmap = regional.modeIsHeatmap();
+    const values = heatmap ? smoothDensity(footprints, result) : result?.cells;
+    const ids = new Set(values?.keys() || []);
     if (regional.showsBoundaries()) for (const cell of regional.shared) ids.add(cell.id);
     if (selectedCell && result?.observed) ids.add(selectedCell);
     visible.addData([...ids].map(id => features.get(id)));
     visible.eachLayer(layer => {
       const id = layer.feature.id;
       const count = result?.cells.get(id) || 0;
-      layer.setStyle(styleCell(id, count));
+      const value = values?.get(id) || 0;
+      layer.setStyle(styleCell(id, value, heatmap));
+      const densityLabel = heatmap && result?.observed
+        ? " · " + (value > 0 && value < .01 ? "<0,01" : densityNumber.format(value)) + " đơn/km²/ngày" : "";
       const label = "Ô " + id + (result?.observed
-        ? " · " + number.format(count) + " đơn theo bộ lọc" : "")
+        ? " · " + number.format(count) + " đơn theo bộ lọc" : "") + densityLabel
         + (regional.showsBoundaries() && regional.sharedDescription(id) ? " · Ô dùng chung" : "");
       const tip = document.createElement("span");
       tip.textContent = label;

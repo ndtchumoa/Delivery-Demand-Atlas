@@ -11,6 +11,7 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./regional.js"></script>
+  <script defer src="./density.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -59,6 +60,7 @@
         <div class="map_controls">
           <label>Hiển thị<select id="map_mode" disabled>
             <option value="demand">Số đơn theo ô</option>
+            <option value="heatmap">Heatmap mật độ</option>
             <option value="correlation">Tương quan giữa các vùng</option>
           </select></label>
           <label id="outline_control" class="check_control">
@@ -77,12 +79,16 @@
           </fieldset>
         </div>
         <div class="map_frame">
-          <div id="map" role="region" aria-label="Bản đồ số đơn theo ô H3"></div>
+          <div id="map" role="region" aria-label="Bản đồ số đơn theo ô H3" aria-describedby="zoom_hint"></div>
           <p id="map_notice" class="map_notice" hidden></p>
         </div>
         <div class="map_footer" id="demand_legend">
           <span>Số đơn mỗi ô</span>
           <ul id="legend" aria-label="Chú giải số đơn"></ul>
+        </div>
+        <div class="map_footer" id="density_legend" hidden>
+          <span>Mật độ làm mượt (đơn/km²/ngày quan sát)</span>
+          <ul id="heat_legend" aria-label="Thang màu mật độ"></ul>
         </div>
         <div class="map_footer" id="correlation_legend" hidden>
           <span>Hệ số Pearson</span>
@@ -95,6 +101,7 @@
           <ul id="region_legend"></ul>
           <span class="legend_item"><span class="swatch shared_swatch"></span>Ô có đơn từ nhiều vùng</span>
         </div>
+        <p id="zoom_hint" class="hint tile_status">Cuộn chuột hoặc dùng hai ngón trên bàn di chuột để thu phóng bản đồ.</p>
         <p id="tile_status" class="hint tile_status" role="status" hidden>Nền OpenStreetMap tải chưa đầy đủ. Các lớp dữ liệu vẫn dùng được.</p>
       </section>
 
@@ -118,6 +125,11 @@
         <div class="region_chart" id="region_chart"></div>
         <p class="hint chart_key" id="region_chart_key" hidden><span class="peak_key" aria-hidden="true"></span>
           Đỉnh số đơn. Khoảng ngắt chỉ ngày thiếu quan sát. Biểu đồ dùng khoảng ngày và loại AOI đang lọc.</p>
+        <section id="weekday_section" class="weekday_section" aria-labelledby="weekday_title" hidden>
+          <h3 id="weekday_title">Số đơn trung bình theo thứ</h3>
+          <ul id="weekday_chart" class="weekday_chart" aria-label="Số đơn trung bình và số ngày quan sát theo thứ"></ul>
+          <p class="hint">Tính trên ngày có quan sát, kể cả ngày có 0 đơn theo bộ lọc. Dấu — chỉ thứ thiếu quan sát trong khoảng chọn.</p>
+        </section>
       </section>
 
       <section class="card detail" id="pair_detail" aria-labelledby="pair_detail_title" hidden>
