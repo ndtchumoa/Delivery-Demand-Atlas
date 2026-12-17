@@ -57,13 +57,13 @@ $$
 
 Ký hiệu $x_{(1)},\ldots,x_{(n)}$ là các quan sát đã sắp xếp tăng dần. Trung vị mẫu $q_2$ được tính như sau:
 
-$$
+```math
 q_2=
 \begin{cases}
-x_{((n+1)/2)}, & n \text{ lẻ},\\[4pt]
+x_{((n+1)/2)}, & n \text{ lẻ},\\
 \dfrac{x_{(n/2)}+x_{(n/2+1)}}{2}, & n \text{ chẵn}.
 \end{cases}
-$$
+```
 
 Báo cáo $q_1$, $q_3$, khoảng $[q_1,q_3]$ và độ rộng $q_3-q_1$. Nêu rõ quy tắc tính tứ phân vị dùng trong notebook để đối chiếu với phép tính tay. Lập một bảng **4 vùng × 7 thứ** cho mỗi kỳ. Mỗi nhóm có số ngày, trung bình, trung vị và thông tin tứ phân vị.
 
