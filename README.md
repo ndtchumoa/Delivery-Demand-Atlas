@@ -174,7 +174,7 @@ Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh
 | [Notebook 02](notebooks/02_spatial_coverage.ipynb) | Độ phủ tọa độ, so sánh độ phân giải H3 |
 | [CSV nguồn Jilin](data/raw/delivery_jl.csv) | Dữ liệu cấp đơn của tập con Jilin |
 
-Tiến độ báo cáo: Buổi 4 đã hoàn thành; bản PDF 24 trang gồm Chương 1–4 theo phiên bản Atlas `5dbdc0c` đã được duyệt. Bản LaTeX và ảnh minh họa được lưu riêng trong `reports/buoi_4/` (cục bộ, chưa đưa lên Git). Các khung ảnh Atlas sẽ được cập nhật sau khi chốt UI/UX. Tiếp theo là Chương 5–6, phụ lục và nghiệm thu cuối.
+Tiến độ báo cáo: Buổi 4 và Buổi 5 đã hoàn thành, báo cáo sáu chương và ba phụ lục đã được duyệt. Bản LaTeX duy nhất `reports/main.tex` và PDF `reports/main.pdf` (36 trang, 23 bảng, 10 hình) được lưu cục bộ, chưa đưa lên Git; đã đối chiếu dữ liệu vùng–thứ, Pearson và ví dụ tính toán trên đủ 22 ngày vùng 53 và 98 ngày ghép cặp 31–165. Năm khung ảnh giao diện sẽ được cập nhật sau khi chốt UI/UX. Tiếp theo: nghiệm thu toàn hệ thống và chuẩn bị bản nộp (Buổi 6).
 
 ## Nguồn dữ liệu và bản đồ
 
