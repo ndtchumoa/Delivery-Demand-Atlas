@@ -2,7 +2,7 @@
 
 **Đồ án I (MI3380) · Trực quan hóa và phân tích biến động số đơn giao hàng tại Jilin**
 
-Căn cứ phạm vi trong `docs/project_proposal.md`. Kế hoạch gồm **6 buổi làm việc**, chưa gắn ngày vì chưa có hạn nộp xác nhận. Mã phân tích, notebook thống kê theo vùng–thứ và năm bảng CSV đã được tái tạo và đồng bộ. 11 kiểm thử thống kê đạt; notebook chạy thành công cả 7 cell code. Cần tích hợp các kết quả này vào Atlas và kiểm thử toàn hệ thống trước nghiệm thu. Nền tảng H3 và bản đồ đã có trên repository.
+Căn cứ phạm vi trong `docs/project_proposal.md`. Kế hoạch gồm **6 buổi làm việc**, chưa gắn ngày vì chưa có hạn nộp xác nhận. Mã phân tích, notebook thống kê theo vùng–thứ và năm bảng CSV đã được tái tạo và đồng bộ. 11 kiểm thử thống kê đạt; notebook chạy thành công cả 7 cell code. Pearson trước và sau điều chỉnh đã được tích hợp vào Atlas; hồ sơ vùng và kiểm thử toàn hệ thống vẫn cần hoàn thiện trước nghiệm thu. Nền tảng H3 và bản đồ đã có trên repository.
 
 ## Tiến độ hiện tại
 
@@ -11,7 +11,7 @@ Căn cứ phạm vi trong `docs/project_proposal.md`. Kế hoạch gồm **6 bu�
 | Dữ liệu và H3 | Có kết quả | 31.415 đơn, 293 ô H3 mức 8, 680 dòng vùng–ngày. Có 28 dòng thiếu quan sát và 38 dòng gán 0 được lưu cờ. Dùng bảng đã kiểm tra làm mốc nghiệm thu. |
 | Thống kê theo vùng và thứ | Đã hoàn thành | Notebook 01 có hai bảng 4 × 7, hồ sơ theo thứ, chuỗi thực tế và mức điển hình. CSV có 56 dòng thống kê và 1.072 dòng vùng–ngày theo hai kỳ. |
 | Pearson và độ nhạy | Đã hoàn thành | CSV có sáu cặp mỗi kỳ, với 163 và 98 ngày ghép. Notebook có các ma trận Pearson và biểu đồ kiểm tra số người giao có bản ghi. Ví dụ tính tay được dành cho báo cáo và phụ lục. |
-| Atlas tương tác | Có nền tảng, cần tích hợp | Mã có lớp H3, bộ lọc ngày/vùng/AOI, biểu đồ trung bình theo thứ và Pearson trên mức số đơn hoặc sai phân ngày. Theo đề cương mới, giao diện cần hiện trung vị cùng thứ và Pearson trên độ lệch khỏi trung vị. |
+| Atlas tương tác | Buổi 2 hoàn thành, còn hồ sơ vùng | Hai chế độ Pearson sử dụng kết quả Python theo hai kỳ, hiển thị hệ số, Δr, số ngày ghép và chuỗi ngày tương ứng. Đã đối chiếu 48 tổ hợp tra cứu và thao tác trên trình duyệt. Buổi 3 sẽ bổ sung trung vị, khoảng tứ phân vị và chuỗi mức điển hình theo vùng. |
 | Báo cáo và bàn giao | Đã có đề cương | Đề cương có 6 chương và phụ lục. Cần đối chiếu bản thảo báo cáo trước khi xác định phần nào đã viết xong. |
 
 ## Kế hoạch theo buổi
@@ -19,7 +19,7 @@ Căn cứ phạm vi trong `docs/project_proposal.md`. Kế hoạch gồm **6 bu�
 | Buổi | Việc cần làm | Đầu ra và tiêu chí hoàn thành |
 | --- | --- | --- |
 | **1 · Chốt số liệu thống kê (hoàn thành)** | Đã tái tạo, kiểm thử và đồng bộ mã nguồn, CSV và notebook. Các ví dụ tính tay được chuyển sang báo cáo/phụ lục ở buổi 5. | Bảng kết quả khớp Pearson **0,2518** trước điều chỉnh, **0,2401** sau điều chỉnh cho cặp 31–165 trong cửa sổ 98 ngày. Trung vị được tính riêng trong từng kỳ. |
-| **2 · Tích hợp Pearson vào Atlas** | Xuất dữ liệu tra cứu từ bảng Python theo kỳ và cặp vùng. Gắn hai cách xem **Số đơn gốc** và **Sau điều chỉnh theo thứ** vào giao diện. Hiện hệ số, kỳ, số ngày ghép và lý do khi thiếu hệ số. Chốt cách ghi phạm vi AOI và bộ lọc của chế độ nghiên cứu. | Đổi kỳ và vùng mốc cho kết quả khớp cả 12 dòng CSV. Thang màu Pearson dùng chung từ −1 đến +1. Tooltip hoặc bảng chi tiết cho biết kết quả đang dùng kỳ và loại hệ số nào. |
+| **2 · Tích hợp Pearson vào Atlas (hoàn thành)** | Xuất dữ liệu tra cứu từ bảng Python theo kỳ và cặp vùng. Gắn hai cách xem **Số đơn gốc** và **Sau điều chỉnh theo thứ** vào giao diện. Hiện hệ số, kỳ, số ngày ghép và lý do khi thiếu hệ số. Chốt cách ghi phạm vi AOI và bộ lọc của chế độ nghiên cứu. | Đổi kỳ và vùng mốc cho kết quả khớp cả 12 dòng CSV. Thang màu Pearson dùng chung từ −1 đến +1. Tooltip và bảng chi tiết ghi rõ kỳ và cách đo. Kiểm tra Python/JavaScript (10/10) và trình duyệt: cặp 31–165 có r = 0,2518 và 0,2401, Δr = −0,0117 trên 98 ngày ghép; bộ lọc số đơn được khôi phục khi thoát chế độ tương quan. |
 | **3 · Hoàn thiện hồ sơ vùng trên Atlas** | Khi chọn vùng, trình bày hồ sơ 7 thứ với trung bình, trung vị, khoảng tứ phân vị và số ngày. Vẽ số đơn thực tế song song với mức điển hình dùng cùng kỳ. Hiển thị rõ ngày thiếu và ngày gán 0. | Vùng 53 ngày 08/08 cho **94 đơn / trung vị 74 / độ lệch +20** khi chọn toàn kỳ. Ngày 20/06 giữ trạng thái thiếu. Kiểm tra thêm một vùng–ngày có cờ gán 0 trong CSV. |
 | **4 · Viết Chương 1–4** | So bản thảo báo cáo với đề cương trước khi sửa. Chương 1 chốt hai câu hỏi nghiên cứu và phạm vi. Chương 2 trình bày từ điển dữ liệu, khóa ghép và đối chiếu số đếm. Chương 3 trình bày trung bình, trung vị, tứ phân vị, độ lệch, Pearson và kiểm tra độ nhạy. Chương 4 mô tả luồng dữ liệu và minh họa Atlas. Có thể viết Chương 1–3 song song với buổi 2–3. | Mỗi phương pháp có ký hiệu, công thức và quy tắc tính rõ ràng. Chương 4 có sơ đồ luồng dữ liệu và ảnh giao diện từ bản Atlas đã tích hợp. |
 | **5 · Viết Chương 5–6 và phụ lục** | Trả lời hai câu hỏi nghiên cứu bằng bảng và hình đã kiểm tra. So sánh mức thay đổi khi điều chỉnh theo thứ với khi đổi kỳ. Thảo luận khối lượng giao hàng, cùng giới hạn về nhân lực, giờ làm và công suất. Hoàn thiện kết luận, tài liệu tham khảo và ví dụ tính tay thống kê vùng 53, Pearson cặp 31–165 (trình bày `Sxy`, `Sxx`, `SST` trên đầy đủ 98 ngày ghép). | Báo cáo ghi đúng **163/98 ngày ghép**, **|Δr| < 0,012** cho điều chỉnh theo thứ và **0,5393 → 0,2401** ở Pearson điều chỉnh cặp 31–165 khi đổi kỳ. Kết luận diễn giải ở mức đồng biến trong mẫu Jilin. |
@@ -35,3 +35,4 @@ Căn cứ phạm vi trong `docs/project_proposal.md`. Kế hoạch gồm **6 bu�
 - [ ] README phản ánh các chức năng mới, quy tắc bộ lọc và lệnh chạy thực tế. Nếu có yêu cầu nộp qua Git, chốt nhánh và phiên bản bàn giao sau nghiệm thu.
 
 **Đường găng** — Tích hợp Atlas → kiểm tra trình duyệt và đối chiếu CSV → chụp hình Chương 4 → nghiệm thu báo cáo. Ví dụ tính tay trong phụ lục và Chương 1–3 có thể làm song song.
+

@@ -1,62 +1,179 @@
-# Trực quan hóa và phân tích biến động số đơn giao hàng tại Jilin
+# Delivery Demand Atlas
 
-Đồ án MI3380 phân tích số đơn tiếp nhận theo ngày của bốn vùng trong LaDe-D Jilin. Repo có quy trình tái tạo thống kê mô tả theo vùng và theo thứ, Pearson trước và sau điều chỉnh theo trung vị cùng thứ, cùng so sánh độ phân giải H3. Bản demo hiển thị số đơn và mật độ giao hàng theo ô H3 trên nền OpenStreetMap.
+**Trực quan hóa và phân tích biến động số đơn giao hàng tại Jilin**
 
-## Mở bản đồ
+[Đề cương đồ án](docs/project_proposal.md) · [Kế hoạch triển khai](docs/implementation_plan.md) · [Notebook phân tích](notebooks/01_regional_time_series.ipynb)
 
-Từ thư mục gốc, chạy `python -m http.server 8000 --directory demo` rồi mở [http://localhost:8000](http://localhost:8000). Trình duyệt cần kết nối Internet để tải Leaflet 1.9.4 và nền OpenStreetMap.
+Đồ án I (MI3380) phân tích số đơn tiếp nhận có bản ghi trong tập dữ liệu LaDe-D Jilin theo vùng và theo thứ. Kết quả thống kê được kết hợp với bản đồ tương tác trên nền OpenStreetMap để tra cứu sự phân bố, biến động theo thời gian và tương quan giữa các vùng.
 
-Bộ lọc ngày, vùng và loại AOI cập nhật tổng đơn và lớp ô. Chọn một ô để xem số đơn từng ngày theo cùng bộ lọc. Chú giải dùng các khoảng số đơn cố định để đối chiếu màu giữa các lần lọc. Bộ đếm ngày cho biết số ngày có dữ liệu trong khoảng chọn. Cuộn chuột hoặc dùng hai ngón trên bàn di chuột để thu phóng. Nút **Về toàn vùng** đưa bản đồ về phạm vi quan sát ban đầu. Nền bản đồ ghi công OpenStreetMap trực tiếp trên bản đồ.
+## Tổng quan
 
-Trong **Số đơn theo ô**, bật **Ranh giới vùng quan sát** để xem đường bao hợp các ô có đơn của từng mã vùng trên toàn kỳ. Ô có đơn từ nhiều vùng được gạch chéo và có số đếm theo vùng khi chọn ô. Đường bao được suy ra từ dữ liệu đơn trên lưới H3. Biểu đồ cấp vùng dùng khoảng ngày và loại AOI đang lọc, đánh dấu những ngày đạt đỉnh trong khoảng chọn và để ngắt nét tại ngày thiếu quan sát. Biểu đồ theo thứ dùng cùng vùng, khoảng ngày và loại AOI, hiển thị trung bình từ thứ Hai đến Chủ nhật và số ngày đóng góp vào mỗi giá trị. Ngày có quan sát và 0 đơn theo bộ lọc được tính vào trung bình.
+| Chỉ tiêu | Phạm vi |
+| --- | --- |
+| Dữ liệu | 31.415 đơn giao hàng trong LaDe-D Jilin |
+| Vùng nghiên cứu | 31, 53, 129 và 165 |
+| Toàn kỳ | 12/05–28/10; 163/170 ngày có quan sát |
+| Cửa sổ đối chiếu | 27/06–02/10; 98 ngày có quan sát |
+| Dữ liệu không gian | 293 ô H3 mức 8 |
 
-Trong **Heatmap mật độ**, màu biểu diễn số đơn trên km² mỗi ngày quan sát theo bộ lọc ngày, vùng và AOI. Giá trị mỗi ô là tổng số đơn có trọng số chia cho tổng diện tích ô có cùng trọng số và số ngày quan sát. Trọng số Gaussian có độ lệch chuẩn 0,75 km, lấy các ô cách tâm không quá 2,25 km. Diện tích được ước tính từ đa giác H3. Phạm vi tính gồm các ô H3 có đơn trên toàn kỳ và giữ cố định cùng thang màu khi đổi bộ lọc. Rê chuột vào ô để xem mật độ làm mượt và số đơn thực tế theo bộ lọc.
+Hai câu hỏi nghiên cứu chính:
 
-Trong **Tương quan giữa các vùng**, chọn vùng mốc, toàn kỳ hoặc 27/06–02/10, và mức số đơn hoặc thay đổi so với ngày lịch trước. Màu biểu diễn Pearson theo thang −1 đến 1, còn nút cặp vùng cho biết số ngày ghép và mở biểu đồ so sánh. Chế độ này sử dụng tất cả loại AOI và các đơn có tọa độ, độc lập với bộ lọc số đơn. **Lưu ý:** chế độ tương quan trên Atlas hiện vẫn sử dụng phương pháp cũ (số đơn và sai phân ngày liên tiếp). Kết quả phân tích chính thức theo đề cương mới nằm trong notebook 01 và các CSV thống kê; việc tích hợp lên Atlas là bước tiếp theo.
+- Số đơn ghi nhận biến động thế nào giữa các vùng và các thứ trong tuần, xét cả mức điển hình và độ phân tán?
+- Các vùng đồng biến ra sao trước và sau điều chỉnh theo trung vị cùng thứ, và mức tương quan thay đổi thế nào khi đổi kỳ phân tích?
 
-## Tái tạo phân tích
+## Kiến trúc
 
-Từ thư mục gốc, dùng Python 3.12 trở lên.
+```mermaid
+flowchart LR
+    D["LaDe-D Jilin · CSV nguồn"]
+    P["Python · kiểm tra và chuẩn hóa"]
+    S["Thống kê vùng–ngày và vùng–thứ"]
+    R["Pearson gốc và điều chỉnh"]
+    H["Tổng hợp không gian · H3"]
+    A["CSV kết quả phân tích"]
+    J["JSON / GeoJSON bản đồ"]
+    N["Jupyter Notebook"]
+    M["Atlas · Leaflet / OpenStreetMap"]
+    D --> P
+    P --> S
+    S --> R
+    P --> H
+    S --> A
+    R --> A
+    H --> A
+    H --> J
+    S --> N
+    R --> N
+    H --> N
+    A -->|Xuất kết quả Pearson| J
+    J --> M
+```
+
+Python thực hiện xử lý và tính toán thống kê. Atlas đọc dữ liệu đã xuất, không tính lại hệ số Pearson trong trình duyệt. Notebook dùng chung mã phân tích để tái tạo và minh họa kết quả.
+
+**Công nghệ:** Python · pandas · H3 · Jupyter Notebook · HTML/CSS/JavaScript · Leaflet 1.9.4 · OpenStreetMap.
+
+## Chức năng
+
+| Chức năng | Nội dung |
+| --- | --- |
+| **Bản đồ số đơn** | Hiển thị số đơn theo ô H3, bộ lọc ngày/vùng/AOI, đường bao vùng quan sát và chuỗi thời gian theo ô. |
+| **Heatmap mật độ** | Số đơn/km²/ngày quan sát, làm mượt Gaussian (σ = 0,75 km, bán kính 2,25 km), cùng thang màu khi đổi bộ lọc. |
+| **Thống kê theo vùng và theo thứ** | Bảng trung bình, trung vị, khoảng tứ phân vị và số ngày theo vùng–thứ trong notebook/CSV; Atlas hiện có chuỗi số đơn, đỉnh theo vùng và biểu đồ trung bình theo thứ. Hồ sơ vùng đầy đủ trên Atlas thuộc buổi 3. |
+| **Tương quan giữa các vùng** | Chọn vùng mốc, kỳ và Pearson trước/sau điều chỉnh; tô màu theo thang −1 đến +1, hiển thị số ngày ghép, hai hệ số, Δr và biểu đồ chuỗi ngày của cặp vùng. |
+
+Trong chế độ tương quan, hai kỳ nghiên cứu được cố định và dùng tất cả đơn ghi nhận, mọi loại AOI. Bộ lọc số đơn tạm vô hiệu hóa để tránh nhầm phạm vi. Đường bao vùng quan sát giữ cố định theo toàn kỳ; ô có đơn thuộc nhiều vùng được đánh dấu riêng, không coi là ranh giới hành chính.
+
+## Cấu trúc thư mục
+
+```text
+data/raw/             Dữ liệu LaDe-D Jilin
+src/                  Xử lý dữ liệu, phân tích và xuất dữ liệu bản đồ
+notebooks/            Thống kê vùng–thứ, Pearson, độ phủ và so sánh H3
+outputs/analysis/     Các bảng CSV kết quả
+demo/                 Giao diện Atlas bằng HTML/CSS/JavaScript
+demo/data/            JSON và GeoJSON phục vụ Atlas
+tests/                Kiểm thử dữ liệu, thống kê và logic bản đồ
+docs/                 Đề cương và kế hoạch triển khai
+requirements.txt      Dependencies Python
+```
+
+## Cài đặt và chạy
+
+Yêu cầu Git, Python 3.12 trở lên và trình duyệt có kết nối Internet để tải Leaflet và nền OpenStreetMap. Node.js chỉ cần khi chạy kiểm thử JavaScript.
+
+### 1. Clone repository
 
 ```bash
+git clone https://github.com/ndtchumoa/Delivery-Demand-Atlas.git
+cd Delivery-Demand-Atlas
+```
+
+### 2. Mở Atlas
+
+Dữ liệu bản đồ đã có sẵn trong repository; có thể mở Atlas mà không cần chạy lại phân tích.
+
+```bash
+python -m http.server 8000 --directory demo
+```
+
+Mở [http://localhost:8000](http://localhost:8000), chọn **Tương quan giữa các vùng** để xem Pearson trước và sau điều chỉnh. Với bản đồ số đơn, chọn một ô để tra cứu chuỗi ngày, bật **Ranh giới vùng quan sát** để xem phạm vi từng vùng và dùng nút **Về toàn vùng** để đặt lại khung nhìn. 
+
+### 3. Tái tạo kết quả
+
+Tạo môi trường Python riêng và cài dependencies:
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+Sau khi kích hoạt môi trường, chạy từ thư mục gốc:
+
+```bash
 python -m src.regional_time_series
 python -m src.spatial_aggregation
 python -m src.map_data
-python -m unittest discover -s tests -v
+python -m src.atlas_correlation_data
 ```
 
-Dữ liệu nguồn nằm tại [delivery_jl.csv](data/raw/delivery_jl.csv). Các lệnh phân tích xuất bảng vào [outputs/analysis](outputs/analysis).
+Cài thêm `matplotlib` và `jupyter` nếu muốn chạy notebook.
+
+### 4. Kiểm thử
+
+```bash
+python -m unittest discover -s tests -v
+node --test tests/test_atlas_correlation.js
+```
+
+## Kết quả phân tích
+
+Phân tích sử dụng bảng 680 dòng vùng–ngày. Bảy ngày toàn thành phố thiếu quan sát được giữ khuyết (28 dòng); 38 vùng–ngày không có đơn trong ngày mẫu có quan sát được gán 0 và lưu cờ riêng. Lịch 2022 là quy ước để xác định thứ trong tuần. Trung vị và độ lệch cùng thứ được tính riêng cho mỗi kỳ; Pearson gốc và điều chỉnh dùng đúng cùng tập ngày ghép chung.
+
+| Kết quả Pearson, cặp 31–165 | Toàn kỳ | Cửa sổ đối chiếu |
+| --- | ---: | ---: |
+| Ngày ghép chung | 163 | 98 |
+| Pearson gốc | 0,5317 | 0,2518 |
+| Pearson điều chỉnh | 0,5393 | 0,2401 |
+
+Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh theo thứ có |Δr| < 0,012. Chênh lệch khi đổi kỳ cần đọc cùng độ phủ quan sát của mẫu. Kết quả mô tả liên hệ tuyến tính trong mẫu, không suy ra quan hệ nhân quả.
+
+### Bảng CSV
 
 | Tệp | Nội dung |
 | --- | --- |
-| `regional_daily_demand.csv` | 680 dòng vùng–ngày, số đơn và cờ quan sát/gán 0. |
-| `regional_summary.csv` | 8 dòng thống kê mô tả theo vùng và kỳ. |
-| `regional_weekday_summary.csv` | 56 nhóm vùng–thứ theo hai kỳ; thứ được mã hóa 0–6 (thứ Hai–Chủ nhật). |
-| `regional_daily_deviations.csv` | 1.072 dòng vùng–ngày theo hai kỳ, trung vị cùng thứ và độ lệch. |
-| `regional_weekday_correlations.csv` | 12 dòng cặp vùng–kỳ, số ngày ghép chung, Pearson gốc, Pearson điều chỉnh, Δr và trạng thái hệ số. |
-| `spatial_coverage.csv` | Số đơn đủ điều kiện hiển thị theo vùng và toàn thành phố. |
-| `h3_resolution_comparison.csv` | Số ô có dữ liệu, tỷ lệ ô ít đơn và tỷ lệ đơn nằm trong các ô ít đơn ở mức 8 và 9. |
+| [regional_daily_demand.csv](outputs/analysis/regional_daily_demand.csv) | 680 dòng vùng–ngày, số đơn và cờ quan sát/gán 0 |
+| [regional_summary.csv](outputs/analysis/regional_summary.csv) | 8 dòng thống kê theo vùng và kỳ |
+| [regional_weekday_summary.csv](outputs/analysis/regional_weekday_summary.csv) | 56 nhóm vùng–thứ theo hai kỳ |
+| [regional_daily_deviations.csv](outputs/analysis/regional_daily_deviations.csv) | 1.072 dòng với trung vị cùng thứ và độ lệch |
+| [regional_weekday_correlations.csv](outputs/analysis/regional_weekday_correlations.csv) | 12 cặp–kỳ, Pearson gốc, Pearson điều chỉnh, Δr, số ngày ghép và trạng thái |
+| [spatial_coverage.csv](outputs/analysis/spatial_coverage.csv) | Độ phủ tọa độ và số đơn đủ điều kiện hiển thị |
+| [h3_resolution_comparison.csv](outputs/analysis/h3_resolution_comparison.csv) | So sánh độ phân giải H3 mức 8 và 9 |
 
-Phân tích sử dụng toàn kỳ 12/05–28/10 và cửa sổ 27/06–02/10; ngày thiếu quan sát được giữ khuyết. Trung vị cùng thứ được tính riêng cho từng kỳ. Tứ phân vị dùng vị trí (n+1)/4 và 3(n+1)/4, lấy trung bình hai quan sát kề khi vị trí không nguyên. Pearson trước và sau điều chỉnh dùng cùng tập ngày ghép hợp lệ.
-
-Để xem biểu đồ, cài thêm `matplotlib` và `jupyter` rồi chạy hai notebook dưới đây.
-
-- [01 — Thống kê theo vùng và theo thứ, tương quan Pearson](notebooks/01_regional_time_series.ipynb)
-- [02 — Độ phủ tọa độ và so sánh H3](notebooks/02_spatial_coverage.ipynb)
-
-## Dữ liệu bản đồ
-
-Lệnh `python -m src.map_data` xuất H3 mức 8 vào [demo/data](demo/data).
+### Dữ liệu Atlas
 
 | Tệp | Nội dung |
 | --- | --- |
-| [h3_cells.geojson](demo/data/h3_cells.geojson) | Một đa giác cho mỗi ô có đơn. Trường `id` là mã H3 dùng để nối với dữ liệu đếm. |
-| [daily_cell_demand.json](demo/data/daily_cell_demand.json) | Lịch quan sát và số đơn tổng hợp theo ngày tiếp nhận, ô H3, vùng và loại AOI. |
+| [h3_cells.geojson](demo/data/h3_cells.geojson) | Hình học các ô H3 có đơn |
+| [daily_cell_demand.json](demo/data/daily_cell_demand.json) | Lịch quan sát và số đơn theo ngày, ô H3, vùng và AOI |
+| [regional_correlations.json](demo/data/regional_correlations.json) | Hai kỳ Pearson, kết quả theo cặp vùng và chuỗi số đơn/độ lệch, xuất trực tiếp từ CSV phân tích |
 
-Trong phần `orders_by_date`, mỗi dòng có thứ tự `[h3_cell, region_id, aoi_type, orders]` và chỉ xuất khi số đơn dương. Với ngày có cờ `calendar` là `true`, tổ hợp bộ lọc không có dòng tương ứng có 0 đơn được vẽ. Ngày có cờ `false` thiếu quan sát cấp thành phố. Năm 2022 là quy ước kỹ thuật của dữ liệu.
+## Tài liệu dự án
 
-## Tài liệu
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Đề cương Đồ án I](docs/project_proposal.md) | Câu hỏi nghiên cứu, phương pháp, phạm vi và tiêu chí kiểm tra |
+| [Kế hoạch triển khai](docs/implementation_plan.md) | Tiến độ theo 6 buổi và checklist nghiệm thu |
+| [Notebook 01](notebooks/01_regional_time_series.ipynb) | Thống kê theo vùng và thứ, Pearson trước/sau điều chỉnh |
+| [Notebook 02](notebooks/02_spatial_coverage.ipynb) | Độ phủ tọa độ, so sánh độ phân giải H3 |
+| [CSV nguồn Jilin](data/raw/delivery_jl.csv) | Dữ liệu cấp đơn của tập con Jilin |
 
-- [Đề cương](docs/project_proposal.md) trình bày dữ liệu, phương pháp và tiêu chí nghiệm thu.
-- [Kế hoạch triển khai](docs/implementation_plan.md) ghi các bước còn lại cho bản đồ và báo cáo.
+## Nguồn dữ liệu và bản đồ
+
+- [LaDe: The First Comprehensive Last-mile Delivery Dataset from Industry](https://arxiv.org/html/2306.10675v3).
+- [H3](https://h3geo.org/) — chỉ mục không gian dạng lưới lục giác.
+- [Leaflet](https://leafletjs.com/) — thư viện bản đồ tương tác.
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — nền bản đồ, ghi công trực tiếp trên Atlas.
+

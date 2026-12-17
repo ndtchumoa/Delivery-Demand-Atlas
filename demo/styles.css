@@ -86,7 +86,12 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .weekday_count { color: var(--muted); }
 .pair_scope { padding: 0 17px 8px; }
 .pair_buttons { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 17px 10px; }
-.pair_buttons [aria-pressed="true"] { background: var(--accent); color: #fff; }
+.pair_buttons [aria-pressed="true"], .pair_buttons [aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.pair_metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 17px 10px; font-variant-numeric: tabular-nums; }
+.pair_metrics > div { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: #f7faf8; padding: 9px 11px; }
+.pair_metrics dd { margin: 4px 0 0; font-size: 1.16rem; font-weight: 650; color: var(--ink); }
+.pair_metrics[data-measure="raw"] .pair_metric_raw, .pair_metrics[data-measure="adjusted"] .pair_metric_adjusted { border-color: var(--accent); background: #e5f3eb; }
+#correlation_filter_hint { border-left: 3px solid var(--accent); padding-left: 10px; }
 .pair_key { display: flex; gap: 16px; padding: 0 17px 11px; }
 .pair_key span::before { content: ""; display: inline-block; width: 15px; border-top: 3px solid var(--series-color); margin-right: 5px; vertical-align: middle; }
 .page_footer { padding-bottom: 18px; color: var(--muted); font-size: .78rem; }
@@ -102,4 +107,6 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
   .total { grid-column: auto; border: 0; padding: 0; }
   .total dd { font-size: 1.4rem; }
   #map { height: 400px; }
+  .pair_metrics > div { padding: 8px; }
+  .pair_metrics dd { font-size: 1rem; }
 }

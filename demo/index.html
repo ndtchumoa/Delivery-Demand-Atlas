@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="./correlation.js"></script>
   <script defer src="./regional.js"></script>
   <script defer src="./density.js"></script>
   <script defer src="./app.js"></script>
@@ -39,9 +40,10 @@
           </fieldset>
         </form>
         <p class="hint">Năm 2022 là quy ước ghi ngày của dữ liệu.</p>
+        <p id="correlation_filter_hint" class="hint" hidden>Bộ lọc số đơn không áp dụng cho tương quan. Chọn kỳ nghiên cứu, vùng mốc và cách điều chỉnh phía trên bản đồ.</p>
       </section>
 
-      <section class="card summary" aria-label="Số liệu sau lọc">
+      <section class="card summary" id="demand_summary" aria-label="Số liệu sau lọc">
         <dl>
           <div class="total"><dt>Đơn trên bản đồ</dt><dd id="order_total">—</dd></div>
           <div><dt>Ô có đơn</dt><dd id="cell_total">—</dd></div>
@@ -68,12 +70,12 @@
           </label>
           <fieldset id="correlation_controls" hidden>
             <label>Vùng mốc<select id="reference_region"></select></label>
-            <label>Chuỗi so sánh<select id="correlation_transform">
-              <option value="level">Mức số đơn</option>
-              <option value="daily_change">Thay đổi so với ngày trước</option>
+            <label>Cách tính Pearson<select id="correlation_transform">
+              <option value="raw">Số đơn gốc</option>
+              <option value="adjusted">Sau điều chỉnh theo thứ</option>
             </select></label>
             <label>Khoảng phân tích<select id="correlation_period">
-              <option value="full">Toàn kỳ</option>
+              <option value="full">Toàn kỳ 12/05–28/10</option>
               <option value="stable">27/06–02/10</option>
             </select></label>
           </fieldset>
@@ -91,7 +93,7 @@
           <ul id="heat_legend" aria-label="Thang màu mật độ"></ul>
         </div>
         <div class="map_footer" id="correlation_legend" hidden>
-          <span>Hệ số Pearson</span>
+          <span>Hệ số Pearson (−1 đến +1)</span>
           <ul id="r_legend"></ul>
           <span class="legend_item"><span class="swatch reference_swatch"></span>Vùng mốc</span>
           <span class="legend_item"><span class="swatch unavailable_swatch"></span>Không tính được r</span>
@@ -137,11 +139,17 @@
           <div><h2 id="pair_detail_title">So sánh hai vùng</h2>
             <p class="hint" id="correlation_scope"></p></div>
         </header>
-        <p class="hint pair_scope">Dùng các tuỳ chọn tương quan phía trên bản đồ. Hệ số mô tả mức liên hệ tuyến tính giữa hai chuỗi.</p>
+        <p class="hint pair_scope">Hệ số mô tả liên hệ tuyến tính giữa hai vùng; không suy ra quan hệ nhân quả.</p>
         <div id="correlation_pairs" class="pair_buttons" role="group" aria-label="Chọn vùng để so sánh"></div>
         <p id="pair_chart_status" class="hint pair_scope" role="status"></p>
+        <dl class="pair_metrics" id="pair_metrics" hidden>
+          <div class="pair_metric_raw"><dt>Pearson gốc</dt><dd id="pair_raw_r">—</dd></div>
+          <div class="pair_metric_adjusted"><dt>Pearson điều chỉnh</dt><dd id="pair_adjusted_r">—</dd></div>
+          <div><dt>Δr (điều chỉnh − gốc)</dt><dd id="pair_delta_r">—</dd></div>
+        </dl>
         <div class="region_chart" id="pair_chart"></div>
         <div id="pair_chart_key" class="hint pair_key" hidden></div>
+        <p id="pair_chart_note" class="hint pair_scope" hidden></p>
       </section>
     </div>
   </main>

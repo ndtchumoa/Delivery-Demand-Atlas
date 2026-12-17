@@ -118,40 +118,6 @@ function drawWeekdayChart(container, weekdays, color) {
   }
 }
 
-function dailyChange(series) {
-  return series.map(({ day, values }, index) => ({
-    day,
-    values: new Map([...values].map(([id, value]) => {
-      const prior = series[index - 1]?.values.get(id);
-      return [id, value === null || prior == null ? null : value - prior];
-    })),
-  }));
-}
-
-function comparePair(series, first, second) {
-  const pairs = [];
-  for (const { values } of series) {
-    const x = values.get(first);
-    const y = values.get(second);
-    if (Number.isFinite(x) && Number.isFinite(y)) pairs.push([x, y]);
-  }
-  const days = pairs.length;
-  if (days < 2) return { days, r: null };
-  const averages = pairs.reduce(([x, y], [a, b]) => [x + a / days, y + b / days], [0, 0]);
-  let xx = 0;
-  let yy = 0;
-  let xy = 0;
-  for (const [x, y] of pairs) {
-    const dx = x - averages[0];
-    const dy = y - averages[1];
-    xx += dx * dx;
-    yy += dy * dy;
-    xy += dx * dy;
-  }
-  const constant = pairs.every(([x]) => x === pairs[0][0]) || pairs.every(([, y]) => y === pairs[0][1]);
-  return { days, r: constant ? null : Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy))) };
-}
-
 function peakDays(series, region) {
   const peak = Math.max(0, ...series.map(({ values }) => values.get(region) ?? 0));
   return peak ? series.filter(({ values }) => values.get(region) === peak) : [];
@@ -166,7 +132,7 @@ function selectCorrelationColor(r) {
   return correlationColors[4];
 }
 
-function drawRegionalChart(container, series, regions, styles, change, peaks = []) {
+function drawRegionalChart(container, series, regions, styles, adjusted, peaks = []) {
   container.replaceChildren();
   const data = series.flatMap(({ values }) => regions.map(id => values.get(id)))
     .filter(Number.isFinite);
@@ -177,7 +143,7 @@ function drawRegionalChart(container, series, regions, styles, change, peaks = [
   const y = value => 126 - (value - valuesMin) * 109 / (valuesMax - valuesMin);
   const svg = svgElement("svg", {
     viewBox: "0 0 600 155", role: "img",
-    "aria-label": change ? "Biểu đồ thay đổi số đơn theo ngày" : "Biểu đồ số đơn theo ngày của vùng",
+    "aria-label": adjusted ? "Biểu đồ độ lệch khỏi trung vị cùng thứ" : "Biểu đồ số đơn theo ngày của vùng",
   });
   const addLabel = (text, attributes) => {
     const label = svgElement("text", { fill: "#4e625d", "font-size": 11, ...attributes });
@@ -205,7 +171,7 @@ function drawRegionalChart(container, series, regions, styles, change, peaks = [
     let preceding = false;
     series.forEach(({ values, day }, index) => {
       const value = values.get(id);
-      if (value === null) {
+      if (!Number.isFinite(value)) {
         preceding = false;
         return;
       }
@@ -232,7 +198,7 @@ function drawRegionalChart(container, series, regions, styles, change, peaks = [
   return true;
 }
 
-function configureRegions(map, features, demand, calendar, controls, update) {
+function configureRegions(map, features, demand, calendar, controls, update, correlationData) {
   const indexed = indexRegions(features, demand);
   const { regions, shared, exclusive, boundaries, counts } = indexed;
   const styles = new Map(regions.map((id, index) => [id, regionalStyles[index % regionalStyles.length]]));
@@ -246,13 +212,22 @@ function configureRegions(map, features, demand, calendar, controls, update) {
     reference.add(new Option("Vùng " + id, id));
     chartRegion.add(new Option("Vùng " + id, id));
   }
+  let correlationModel = null;
+  try {
+    correlationModel = indexCorrelationData(correlationData, regions);
+  } catch (error) {
+    console.warn("Atlas: không thể mở chế độ Pearson.", error);
+    const option = mode.querySelector('option[value="correlation"]');
+    option.disabled = true;
+    option.textContent = "Tương quan (chưa có dữ liệu)";
+  }
   let pairRegion = "";
   const fills = L.geoJSON().addTo(map);
   const decorations = L.layerGroup().addTo(map);
   let sharedHatch;
 
   function modeIsCorrelation() {
-    return mode.value === "correlation";
+    return mode.value === "correlation" && correlationModel !== null;
   }
 
   function modeIsHeatmap() {
@@ -322,24 +297,27 @@ function configureRegions(map, features, demand, calendar, controls, update) {
 
   function renderCorrelation() {
     const active = reference.value;
-    const change = transform.value === "daily_change";
-    const days = period.value === "stable"
-      ? calendar.filter(day => day.slice(5) >= "06-27" && day.slice(5) <= "10-02") : calendar;
-    const levels = regionalSeries(demand, days, regions);
-    const series = change ? dailyChange(levels) : levels;
+    const measure = transform.value;
+    const selectedPeriod = correlationModel.periods.get(period.value);
+    const periodName = period.value === "full" ? "Toàn kỳ" : "Cửa sổ đối chiếu";
+    const span = formatDay(selectedPeriod.start) + "–" + formatDay(selectedPeriod.end);
+    const scope = periodName + " " + span + " · " + correlationMeasures[measure].label;
     const otherRegions = regions.filter(id => id !== active);
     if (!otherRegions.includes(pairRegion)) pairRegion = otherRegions[0] || "";
-    const pairs = new Map(otherRegions.map(id => [id, comparePair(series, active, id)]));
+    const pairs = new Map(otherRegions.map(id => [id,
+      correlationPair(correlationModel, period.value, active, id, measure)]));
     const list = el("correlation_pairs");
     const focused = list.contains(document.activeElement);
+    const resultLabel = result => result.r === null
+      ? "Không tính được r · " + result.reason
+      : "r = " + correlationNumber.format(result.r);
     list.replaceChildren();
     for (const [id, result] of pairs) {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.region = id;
       button.setAttribute("aria-pressed", String(id === pairRegion));
-      button.textContent = "Vùng " + id + " · " + (result.r === null ? "Không tính được r"
-        : "r = " + correlationNumber.format(result.r)) + " · " + result.days + " ngày ghép";
+      button.textContent = "Vùng " + id + " · " + resultLabel(result) + " · " + result.days + " ngày ghép";
       button.addEventListener("click", () => selectPair(id));
       list.append(button);
     }
@@ -359,7 +337,7 @@ function configureRegions(map, features, demand, calendar, controls, update) {
       if (counts.get(cell).size > 1) {
         layer.setStyle({ color: sharedColor, opacity: 0, fillOpacity: 0 });
         const sharedTip = document.createElement("span");
-        sharedTip.textContent = "Ô dùng chung · Toàn kỳ · " + sharedDescription(cell);
+        sharedTip.textContent = "Ô dùng chung · Toàn kỳ · Không gán một hệ số riêng · " + sharedDescription(cell);
         layer.bindTooltip(sharedTip).bindPopup(sharedTip.cloneNode(true));
         return;
       }
@@ -371,22 +349,41 @@ function configureRegions(map, features, demand, calendar, controls, update) {
         color: id === pairRegion ? "#293f39" : color, weight: id === pairRegion ? 1.3 : .6,
       });
       const tip = document.createElement("span");
-      tip.textContent = "Vùng " + id + (result ? (result.r === null ? " · Không tính được r"
-        : " · r = " + correlationNumber.format(result.r)) : " · Vùng mốc");
+      tip.textContent = "Vùng " + id + " · " + scope + (result
+        ? " · " + resultLabel(result) + " · " + result.days + " ngày ghép" : " · Vùng mốc");
       layer.bindTooltip(tip).on("click", () => selectPair(id));
     });
     const pair = pairs.get(pairRegion);
-    const span = days.length ? formatDay(days[0]) + "–" + formatDay(days.at(-1)) : "Ngoài lịch dữ liệu";
-    el("correlation_scope").textContent = span + " · Tất cả loại AOI · Đơn có tọa độ";
+    el("map_subtitle").textContent = "Pearson · " + scope;
+    el("correlation_scope").textContent = scope + " · Tất cả đơn tiếp nhận có bản ghi (mọi loại AOI)";
     el("pair_chart_status").textContent = pair
-      ? "Vùng " + active + " và " + pairRegion + " · " + pair.days + " ngày ghép"
-        + (pair.r === null ? " · Không tính được tương quan." : " · r = " + correlationNumber.format(pair.r) + ".")
+      ? "Vùng " + active + " và vùng " + pairRegion + " · " + pair.days + " ngày ghép chung"
+        + (pair.r === null ? " · " + pair.reason + "." : ".")
       : "Cần ít nhất hai vùng để so sánh.";
-    const pairVisible = pair && drawRegionalChart(el("pair_chart"), series, [active, pairRegion], styles, change);
+    const metrics = el("pair_metrics");
+    metrics.hidden = !pair;
+    if (pair) {
+      for (const [id, value, reason] of [
+        ["pair_raw_r", pair.raw, pair.rawReason],
+        ["pair_adjusted_r", pair.adjusted, pair.adjustedReason],
+        ["pair_delta_r", pair.delta, ""],
+      ]) {
+        const item = el(id);
+        item.textContent = value === null ? "—" : (id === "pair_delta_r" && value > 0 ? "+" : "")
+          + correlationNumber.format(value);
+        item.title = reason;
+      }
+      metrics.dataset.measure = measure;
+    }
+
+    const series = pair ? correlationPairSeries(correlationModel, period.value, active, pairRegion, measure) : [];
+    const pairVisible = pair && drawRegionalChart(el("pair_chart"), series,
+      [active, pairRegion], styles, measure === "adjusted");
     if (!pair) el("pair_chart").replaceChildren();
     const key = el("pair_chart_key");
     key.replaceChildren();
     key.hidden = !pairVisible;
+    el("pair_chart_note").hidden = !pairVisible;
     if (pairVisible) {
       for (const id of [active, pairRegion]) {
         const item = document.createElement("span");
@@ -394,6 +391,10 @@ function configureRegions(map, features, demand, calendar, controls, update) {
         item.textContent = "Vùng " + id;
         key.append(item);
       }
+      el("pair_chart_note").textContent = (measure === "adjusted"
+        ? "Độ lệch so với trung vị cùng thứ, tính riêng trong kỳ (đơn). "
+        : "Số đơn tiếp nhận có bản ghi (đơn). ")
+        + "Hai cách đo dùng cùng tập ngày ghép; ngày khuyết tạo khoảng ngắt.";
     }
   }
 

@@ -101,7 +101,7 @@ function drawChart(series) {
   chart.append(svg, labels);
 }
 
-function initialize(geometry, demand) {
+function initialize(geometry, demand, correlationData) {
   const calendar = Object.keys(demand.calendar).sort();
   if (!calendar.length || !geometry.features.length) throw new Error("Dữ liệu bản đồ trống.");
 
@@ -152,7 +152,7 @@ function initialize(geometry, demand) {
   }
   for (const id of [...regions].sort((a, b) => a - b)) region.add(new Option("Vùng " + id, id));
   for (const type of [...types].sort((a, b) => a - b)) aoi.add(new Option("Loại " + type, type));
-  const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update);
+  const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update, correlationData);
   const footprints = indexDensity(features);
   el("filter_fields").disabled = false;
   el("map_subtitle").textContent = "Lưới H3 mức " + demand.h3_resolution;
@@ -244,6 +244,16 @@ function initialize(geometry, demand) {
   }
 
   function update() {
+    const correlation = regional.modeIsCorrelation();
+    el("filter_fields").disabled = correlation;
+    el("demand_summary").hidden = correlation;
+    el("correlation_filter_hint").hidden = !correlation;
+    if (correlation) {
+      el("map_notice").hidden = true;
+      visible.clearLayers();
+      regional.render(null);
+      return;
+    }
     if (!start.value || !finish.value || start.value < begin || finish.value > end || start.value > finish.value) {
       status("invalid", "Chọn khoảng ngày hợp lệ từ " + formatDay(begin) + " đến " + formatDay(end) + ".", !regional.modeIsCorrelation());
       for (const id of ["order_total", "cell_total", "day_total"]) el(id).textContent = "—";
@@ -285,11 +295,15 @@ function initialize(geometry, demand) {
 (async function run() {
   try {
     if (!window.L) throw new Error("Không tải được Leaflet.");
-    const [geometry, demand] = await Promise.all([
+    const [geometry, demand, correlationData] = await Promise.all([
       loadJSON("./data/h3_cells.geojson"),
       loadJSON("./data/daily_cell_demand.json"),
+      loadJSON("./data/regional_correlations.json").catch(error => {
+        console.warn("Không tải được dữ liệu Pearson.", error);
+        return null;
+      }),
     ]);
-    initialize(geometry, demand);
+    initialize(geometry, demand, correlationData);
   } catch (error) {
     console.error(error);
     status("error", "Không tải được bản đồ. Kiểm tra kết nối và mở trang qua máy chủ HTTP.");
