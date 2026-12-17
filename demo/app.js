@@ -101,7 +101,7 @@ function drawChart(series) {
   chart.append(svg, labels);
 }
 
-function initialize(geometry, demand, correlationData) {
+function initialize(geometry, demand, correlationData, profileData) {
   const calendar = Object.keys(demand.calendar).sort();
   if (!calendar.length || !geometry.features.length) throw new Error("Dữ liệu bản đồ trống.");
 
@@ -152,7 +152,7 @@ function initialize(geometry, demand, correlationData) {
   }
   for (const id of [...regions].sort((a, b) => a - b)) region.add(new Option("Vùng " + id, id));
   for (const type of [...types].sort((a, b) => a - b)) aoi.add(new Option("Loại " + type, type));
-  const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update, correlationData);
+  const regional = configureRegions(map, features, demand, calendar, { region, aoi }, update, correlationData, profileData);
   const footprints = indexDensity(features);
   el("filter_fields").disabled = false;
   el("map_subtitle").textContent = "Lưới H3 mức " + demand.h3_resolution;
@@ -295,15 +295,19 @@ function initialize(geometry, demand, correlationData) {
 (async function run() {
   try {
     if (!window.L) throw new Error("Không tải được Leaflet.");
-    const [geometry, demand, correlationData] = await Promise.all([
+    const [geometry, demand, correlationData, profileData] = await Promise.all([
       loadJSON("./data/h3_cells.geojson"),
       loadJSON("./data/daily_cell_demand.json"),
       loadJSON("./data/regional_correlations.json").catch(error => {
         console.warn("Không tải được dữ liệu Pearson.", error);
         return null;
       }),
+      loadJSON("./data/regional_profiles.json").catch(error => {
+        console.warn("Không tải được dữ liệu hồ sơ vùng.", error);
+        return null;
+      }),
     ]);
-    initialize(geometry, demand, correlationData);
+    initialize(geometry, demand, correlationData, profileData);
   } catch (error) {
     console.error(error);
     status("error", "Không tải được bản đồ. Kiểm tra kết nối và mở trang qua máy chủ HTTP.");

@@ -45,11 +45,11 @@ flowchart LR
     S --> N
     R --> N
     H --> N
-    A -->|Xuất kết quả Pearson| J
+    A -->|Xuất Pearson và hồ sơ vùng| J
     J --> M
 ```
 
-Python thực hiện xử lý và tính toán thống kê. Atlas đọc dữ liệu đã xuất, không tính lại hệ số Pearson trong trình duyệt. Notebook dùng chung mã phân tích để tái tạo và minh họa kết quả.
+Python thực hiện xử lý và tính toán thống kê. Atlas đọc hồ sơ vùng và kết quả Pearson đã xuất từ CSV, không tính lại trung vị, tứ phân vị hay Pearson cho hai kỳ nghiên cứu trong trình duyệt. Notebook dùng chung mã phân tích để tái tạo và minh họa kết quả.
 
 **Công nghệ:** Python · pandas · H3 · Jupyter Notebook · HTML/CSS/JavaScript · Leaflet 1.9.4 · OpenStreetMap.
 
@@ -59,10 +59,12 @@ Python thực hiện xử lý và tính toán thống kê. Atlas đọc dữ li�
 | --- | --- |
 | **Bản đồ số đơn** | Hiển thị số đơn theo ô H3, bộ lọc ngày/vùng/AOI, đường bao vùng quan sát và chuỗi thời gian theo ô. |
 | **Heatmap mật độ** | Số đơn/km²/ngày quan sát, làm mượt Gaussian (σ = 0,75 km, bán kính 2,25 km), cùng thang màu khi đổi bộ lọc. |
-| **Thống kê theo vùng và theo thứ** | Bảng trung bình, trung vị, khoảng tứ phân vị và số ngày theo vùng–thứ trong notebook/CSV; Atlas hiện có chuỗi số đơn, đỉnh theo vùng và biểu đồ trung bình theo thứ. Hồ sơ vùng đầy đủ trên Atlas thuộc buổi 3. |
+| **Hồ sơ vùng và thống kê theo thứ** | Chọn vùng và một trong hai kỳ nghiên cứu; tra cứu 7 thứ với trung bình, trung vị, [Q1; Q3], IQR và số ngày quan sát/gán 0. Biểu đồ thực tế và trung vị cùng thứ, tra cứu số đơn và độ lệch theo ngày; phân biệt ngày thiếu với ngày gán 0. Giữ thêm biểu đồ số đơn, đỉnh theo vùng và trung bình theo thứ theo bộ lọc bản đồ. |
 | **Tương quan giữa các vùng** | Chọn vùng mốc, kỳ và Pearson trước/sau điều chỉnh; tô màu theo thang −1 đến +1, hiển thị số ngày ghép, hai hệ số, Δr và biểu đồ chuỗi ngày của cặp vùng. |
 
 Trong chế độ tương quan, hai kỳ nghiên cứu được cố định và dùng tất cả đơn ghi nhận, mọi loại AOI. Bộ lọc số đơn tạm vô hiệu hóa để tránh nhầm phạm vi. Đường bao vùng quan sát giữ cố định theo toàn kỳ; ô có đơn thuộc nhiều vùng được đánh dấu riêng, không coi là ranh giới hành chính.
+
+Hồ sơ vùng chính thức cũng dùng hai kỳ nghiên cứu và mọi loại AOI; chỉ thay đổi khi chọn vùng hoặc kỳ của hồ sơ, không đổi theo khoảng ngày/AOI đang lọc trên bản đồ. Biểu đồ theo bộ lọc được ghi nhãn riêng. Khi tra cứu một ngày thiếu quan sát, số đơn và độ lệch để trống, còn trung vị cùng thứ vẫn là mức điển hình đã tính từ những ngày quan sát của kỳ.
 
 ## Cấu trúc thư mục
 
@@ -97,7 +99,7 @@ Dữ liệu bản đồ đã có sẵn trong repository; có thể mở Atlas m�
 python -m http.server 8000 --directory demo
 ```
 
-Mở [http://localhost:8000](http://localhost:8000), chọn **Tương quan giữa các vùng** để xem Pearson trước và sau điều chỉnh. Với bản đồ số đơn, chọn một ô để tra cứu chuỗi ngày, bật **Ranh giới vùng quan sát** để xem phạm vi từng vùng và dùng nút **Về toàn vùng** để đặt lại khung nhìn. 
+Mở [http://localhost:8000](http://localhost:8000), chọn **Tương quan giữa các vùng** để xem Pearson trước và sau điều chỉnh. Với bản đồ số đơn, chọn một ô để tra cứu chuỗi ngày, bật **Ranh giới vùng quan sát** để xem phạm vi từng vùng và dùng nút **Về toàn vùng** để đặt lại khung nhìn. Trong **Hồ sơ vùng**, chọn vùng, kỳ nghiên cứu và ngày tra cứu (hoặc nhấn vào biểu đồ). Ví dụ: vùng 53, toàn kỳ, ngày 08/08 có 94 đơn, trung vị 74 và độ lệch +20 đơn.
 
 ### 3. Tái tạo kết quả
 
@@ -117,6 +119,7 @@ python -m src.regional_time_series
 python -m src.spatial_aggregation
 python -m src.map_data
 python -m src.atlas_correlation_data
+python -m src.atlas_region_profile_data
 ```
 
 Cài thêm `matplotlib` và `jupyter` nếu muốn chạy notebook.
@@ -125,7 +128,7 @@ Cài thêm `matplotlib` và `jupyter` nếu muốn chạy notebook.
 
 ```bash
 python -m unittest discover -s tests -v
-node --test tests/test_atlas_correlation.js
+node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js
 ```
 
 ## Kết quả phân tích
@@ -159,6 +162,7 @@ Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh
 | [h3_cells.geojson](demo/data/h3_cells.geojson) | Hình học các ô H3 có đơn |
 | [daily_cell_demand.json](demo/data/daily_cell_demand.json) | Lịch quan sát và số đơn theo ngày, ô H3, vùng và AOI |
 | [regional_correlations.json](demo/data/regional_correlations.json) | Hai kỳ Pearson, kết quả theo cặp vùng và chuỗi số đơn/độ lệch, xuất trực tiếp từ CSV phân tích |
+| [regional_profiles.json](demo/data/regional_profiles.json) | 56 nhóm vùng–thứ và 1.072 dòng vùng–ngày theo hai kỳ, gồm trung vị, độ lệch cùng thứ và cờ quan sát/gán 0, xuất trực tiếp từ CSV phân tích |
 
 ## Tài liệu dự án
 

@@ -198,7 +198,7 @@ function drawRegionalChart(container, series, regions, styles, adjusted, peaks =
   return true;
 }
 
-function configureRegions(map, features, demand, calendar, controls, update, correlationData) {
+function configureRegions(map, features, demand, calendar, controls, update, correlationData, profileData) {
   const indexed = indexRegions(features, demand);
   const { regions, shared, exclusive, boundaries, counts } = indexed;
   const styles = new Map(regions.map((id, index) => [id, regionalStyles[index % regionalStyles.length]]));
@@ -212,6 +212,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     reference.add(new Option("Vùng " + id, id));
     chartRegion.add(new Option("Vùng " + id, id));
   }
+  const profile = configureRegionProfile(profileData, regions, chartRegion, styles);
   let correlationModel = null;
   try {
     correlationModel = indexCorrelationData(correlationData, regions);
@@ -416,7 +417,10 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     el("boundary_legend").hidden = !showsBoundaries();
     fills.clearLayers();
     if (correlation) renderCorrelation();
-    else renderRegionalChart(result);
+    else {
+      profile.render();
+      renderRegionalChart(result);
+    }
     renderBoundaries(correlation ? reference.value : "");
   }
 

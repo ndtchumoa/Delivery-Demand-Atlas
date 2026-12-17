@@ -11,6 +11,7 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./correlation.js"></script>
+  <script defer src="./region_profile.js"></script>
   <script defer src="./regional.js"></script>
   <script defer src="./density.js"></script>
   <script defer src="./app.js"></script>
@@ -120,10 +121,48 @@
       </section>
       <section class="card detail" id="region_detail" aria-labelledby="region_detail_title">
         <header class="card_header regional_header">
-          <div><h2 id="region_detail_title">Số đơn theo ngày của vùng</h2>
-            <p class="hint" id="region_chart_status" role="status"></p></div>
-          <label>Vùng xem biểu đồ<select id="chart_region" disabled></select></label>
+          <h2 id="region_detail_title">Hồ sơ vùng</h2>
+          <label>Vùng phân tích<select id="chart_region" disabled></select></label>
         </header>
+        <p class="hint profile_body" id="profile_unavailable" hidden>Chưa tải được dữ liệu hồ sơ vùng chính thức. Biểu đồ theo bộ lọc vẫn dùng được.</p>
+        <div id="profile_content" class="profile_body">
+          <div class="profile_controls">
+            <label>Kỳ phân tích<select id="profile_period">
+              <option value="full">Toàn kỳ 12/05–28/10</option>
+              <option value="stable">Cửa sổ đối chiếu 27/06–02/10</option>
+            </select></label>
+            <p id="profile_scope" class="hint" role="status"></p>
+          </div>
+          <p class="hint profile_note">Hồ sơ nghiên cứu dùng tất cả đơn ghi nhận trong kỳ đã chọn, độc lập với bộ lọc ngày và AOI của bản đồ.</p>
+          <h3>Thống kê theo thứ (đơn/ngày)</h3>
+          <div class="profile_table_wrap" tabindex="0" role="region" aria-label="Bảng thống kê theo thứ">
+            <table class="profile_table">
+              <thead><tr><th scope="col">Thứ</th><th scope="col">Trung bình</th><th scope="col">Trung vị</th>
+                <th scope="col">[Q1; Q3]</th><th scope="col">IQR</th><th scope="col">Số ngày</th><th scope="col">Gán 0</th></tr></thead>
+              <tbody id="profile_weekdays"></tbody>
+            </table>
+          </div>
+          <p class="hint profile_note">Số ngày là số ngày có quan sát; Gán 0 là số ngày được gán 0 trong nhóm. IQR = Q3 − Q1.</p>
+          <h3>Số đơn thực tế và trung vị cùng thứ</h3>
+          <div class="profile_series" id="profile_series"></div>
+          <div class="profile_key hint">
+            <span class="actual_key" id="profile_actual_key">Thực tế</span><span class="median_key">Trung vị cùng thứ</span>
+            <span class="missing_key">Thiếu quan sát</span><span class="zero_key">Ngày gán 0</span>
+          </div>
+          <div class="profile_controls profile_day_controls">
+            <label>Tra cứu ngày<input id="profile_date" type="date"></label>
+            <p class="hint" id="profile_day_status" role="status"></p>
+          </div>
+          <dl class="pair_metrics profile_metrics">
+            <div><dt>Số đơn thực tế</dt><dd id="profile_actual">—</dd></div>
+            <div><dt>Trung vị cùng thứ</dt><dd id="profile_median">—</dd></div>
+            <div><dt>Độ lệch (đơn)</dt><dd id="profile_deviation">—</dd></div>
+          </dl>
+          <p class="hint profile_note">Trung vị vẫn biểu thị mức điển hình của thứ đó trong kỳ; ngày thiếu quan sát không có số đơn thực tế hay độ lệch.</p>
+        </div>
+        <section class="filtered_region" aria-label="Biểu đồ theo bộ lọc bản đồ">
+        <h3>Biểu đồ theo bộ lọc bản đồ</h3>
+        <p class="hint" id="region_chart_status" role="status"></p>
         <div class="region_chart" id="region_chart"></div>
         <p class="hint chart_key" id="region_chart_key" hidden><span class="peak_key" aria-hidden="true"></span>
           Đỉnh số đơn. Khoảng ngắt chỉ ngày thiếu quan sát. Biểu đồ dùng khoảng ngày và loại AOI đang lọc.</p>
@@ -131,6 +170,7 @@
           <h3 id="weekday_title">Số đơn trung bình theo thứ</h3>
           <ul id="weekday_chart" class="weekday_chart" aria-label="Số đơn trung bình và số ngày quan sát theo thứ"></ul>
           <p class="hint">Tính trên ngày có quan sát, kể cả ngày có 0 đơn theo bộ lọc. Dấu — chỉ thứ thiếu quan sát trong khoảng chọn.</p>
+        </section>
         </section>
       </section>
 
