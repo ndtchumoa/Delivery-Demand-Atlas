@@ -65,7 +65,7 @@ x_{((n+1)/2)}, & n \text{ lẻ},\\
 \end{cases}
 ```
 
-Báo cáo $q_1$, $q_3$, khoảng $[q_1,q_3]$ và độ rộng $q_3-q_1$. Nêu rõ quy tắc tính tứ phân vị dùng trong notebook để đối chiếu với phép tính tay. Lập một bảng **4 vùng × 7 thứ** cho mỗi kỳ. Mỗi nhóm có số ngày, trung bình, trung vị và thông tin tứ phân vị.
+Báo cáo $q_1$, $q_3$, khoảng $[q_1,q_3]$ và độ rộng $q_3-q_1$. Tính tứ phân vị dưới và trên tại vị trí $(n+1)/4$ và $3(n+1)/4$ trong mẫu đã sắp xếp; nếu vị trí không nguyên, lấy trung bình hai quan sát kề. Với mẫu rất nhỏ, giới hạn vị trí trong $[1,n]$. Lập một bảng **4 vùng × 7 thứ** cho mỗi kỳ. Mỗi nhóm có số ngày, trung bình, trung vị và thông tin tứ phân vị.
 
 ### 3.2. Độ lệch so với mức điển hình cùng thứ
 
@@ -113,7 +113,7 @@ Trình bày khung nhìn tập trung vào khu vực có dữ liệu Jilin, lớp 
 
 ## Chương 5. Kết quả và thảo luận
 
-Các số liệu minh họa dưới đây lấy từ bản phân tích cục bộ đã dùng để xây dựng đề cương; cần đồng bộ và tái tạo từ mã nguồn trước khi nghiệm thu.
+Các số liệu minh họa dưới đây đã được tái tạo từ dữ liệu nguồn bằng mã phân tích thống kê và đối chiếu với notebook. Cần kiểm tra sự đồng nhất với Atlas và báo cáo trước khi nghiệm thu cuối.
 
 ### 5.1. Biến động theo vùng và theo thứ
 
