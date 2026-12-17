@@ -1,63 +1,154 @@
-# Đề cương chi tiết MI3380
+# Đề cương chi tiết Đồ án I (MI3380)
 
-**Tên đề tài**  
-Trực quan hóa nhu cầu giao hàng chặng cuối tại Jilin trên OpenStreetMap và phân tích đa chuỗi thời gian theo vùng
+**Tên đề tài**
 
-**English title**  
-Visualizing Last-Mile Delivery Demand in Jilin on OpenStreetMap and Analyzing Regional Time Series
+Trực quan hóa và phân tích biến động số đơn giao hàng tại Jilin
 
-## 1. Bối cảnh và mục tiêu
+## Chương 1. Giới thiệu đề tài
 
-Đề tài phân tích phân bố điểm giao và biến động số đơn tiếp nhận theo ngày ở bốn vùng của Jilin. Sản phẩm gồm bản đồ tương tác và quy trình phân tích có thể tái tạo từ dữ liệu LaDe-D.
+### 1.1. Bối cảnh và lý do chọn đề tài
 
-| Câu hỏi nghiên cứu | Sản phẩm dùng để trả lời |
-| --- | --- |
-| RQ1. Đơn giao tập trung ở đâu và phân bố thay đổi thế nào giữa các khoảng thời gian được chọn? | Bản đồ số đơn theo ô H3 trên nền OpenStreetMap, có bộ lọc ngày, vùng và loại AOI. |
-| RQ2. Nhu cầu ở bốn vùng biến động cùng nhau đến mức nào? | Biểu đồ bốn chuỗi theo ngày, thống kê mô tả từng vùng và hai ma trận tương quan cho sáu cặp vùng. |
+Giới thiệu giao hàng chặng cuối và tập con Jilin của LaDe-D. Tổng hợp dữ liệu cấp đơn theo vùng và ngày để quan sát mức điển hình, độ dao động và sự đồng biến giữa các vùng. Dùng bản đồ tương tác để tra cứu kết quả theo vị trí.
 
-## 2. Dữ liệu và phạm vi
+### 1.2. Phát biểu bài toán
 
-- Tập con LaDe-D Jilin có 31.415 đơn trong tệp `data/raw/delivery_jl.csv`. Đơn vị quan sát là một đơn với khóa `order_id`. Nhu cầu được đo bằng số đơn tiếp nhận trong dữ liệu, phân ngày theo `ds` và phân vùng theo mã gốc `region_id`.
-- Tọa độ điểm giao `lng/lat` dùng để tổng hợp theo ô địa lý. Các trường GPS của người giao ghi vị trí tại thời điểm thao tác. Bài báo LaDe ghi nhận tọa độ đã được nhiễu để bảo vệ riêng tư.
-- Chuỗi chính dùng bốn mã vùng `31`, `53`, `129` và `165`. Mã vùng dùng để tổng hợp và lọc, còn đa giác hiển thị được tạo từ lưới H3.
-- Lịch từ 12/05 đến 28/10 có 170 ngày, trong đó 163 ngày có bản ghi. Repo dùng 2022 làm năm kỹ thuật vì nguồn chỉ cung cấp tháng và ngày. Phân tích chính dùng thứ tự ngày.
-- Đếm đơn có ngày tiếp nhận hợp lệ, bao gồm những đơn có thời gian giao quá 24 giờ. Đơn thiếu tọa độ hợp lệ vẫn được đếm trong thống kê vùng. Với ngày có dữ liệu thành phố, vùng không có đơn ghi nhận được gán 0. Bảy ngày thiếu quan sát cấp thành phố được giữ là thiếu.
-- Mẫu LaDe-D chỉ gồm các đơn được ghi nhận của nhóm người giao được quan sát. Thay đổi số người giao trong mẫu có thể làm thay đổi số đơn ghi nhận theo ngày. Phân tích độ trễ là phần mở rộng.
+Chỉ tiêu nghiên cứu là **số đơn được người giao tiếp nhận có bản ghi trong mẫu**, tính theo ngày của trường accept_time. Từ dữ liệu cấp đơn, xây dựng bảng vùng–ngày để phân tích thống kê và bảng số đơn theo ô H3 để hiển thị trên nền OpenStreetMap.
 
-## 3. Phương pháp
+### 1.3. Câu hỏi nghiên cứu
 
-### 3.1. Chuẩn hóa dữ liệu và kiểm tra phạm vi quan sát
+1. Số đơn ghi nhận biến động như thế nào giữa bốn vùng và giữa các thứ trong tuần, xét cả mức điển hình và độ phân tán?
+2. Sau khi xét mức điển hình cùng thứ của từng vùng, những cặp vùng nào vẫn có xu hướng cùng cao hoặc cùng thấp? Mức đồng biến thay đổi thế nào khi đổi kỳ phân tích?
 
-Kiểm tra tính duy nhất của `order_id`, ngày theo `ds` trùng với ngày tiếp nhận, mã vùng và mức độ đầy đủ của tọa độ. Ghi nhận số đơn trước và sau từng bước. Dựng lịch ngày đầy đủ trước khi xử lý ngày thiếu và tính thay đổi số đơn. Đối chiếu tổng theo vùng với tổng cấp thành phố. Khi làm bản đồ, đối chiếu tổng theo ô với tổng đơn hợp lệ về tọa độ.
+### 1.4. Phạm vi
 
-### 3.2. Trực quan hóa không gian
+Phân tích bốn vùng 31, 53, 129 và 165. Phân tích chính dùng toàn kỳ **12/05–28/10**. Kiểm tra độ nhạy dùng cửa sổ **27/06–02/10**. Thứ trong tuần được gán theo **lịch quy ước 2022** vì trường ngày dùng trong dữ liệu nguồn chỉ cho biết tháng và ngày.
 
-Gán mỗi điểm giao hợp lệ vào một ô H3, sau đó tổng hợp số đơn theo ô, ngày, vùng và loại AOI. So sánh thử H3 độ phân giải 8 và 9 dựa trên số ô có dữ liệu, tỷ lệ ô ít đơn và mức phân biệt khu vực trong demo. Chốt một độ phân giải để hiển thị. Xuất hình học GeoJSON và số liệu tổng hợp cho Leaflet, hiển thị ghi công OpenStreetMap trên bản đồ.
+### 1.5. Sản phẩm
 
-Bản đồ có bộ lọc khoảng ngày, vùng, loại AOI, chú giải số đơn và thông tin khi chọn ô. Khi so sánh hai giai đoạn bằng mắt, dùng thang màu chung và ghi số ngày có dữ liệu, vì tổng đơn phụ thuộc vào độ dài khoảng chọn.
+Quy trình xử lý có thể chạy lại, notebook thống kê, bảng kết quả theo thứ và theo cặp vùng, cùng Atlas tương tác trên nền OpenStreetMap.
 
-### 3.3. Thống kê đa chuỗi thời gian
+## Chương 2. Dữ liệu và tiền xử lý
 
-Với mỗi vùng, tính tổng, trung bình, trung vị, độ lệch chuẩn và số ngày bằng 0 trên tập ngày có quan sát. Vẽ bốn chuỗi trên cùng lịch ngày. Với mỗi cặp vùng, tính hệ số tương quan Pearson và số quan sát ghép cặp trên hai đại lượng.
+### 2.1. Nguồn và từ điển dữ liệu
 
-1. **Mức số đơn cùng ngày** để mô tả các ngày nhu cầu cùng cao hoặc cùng thấp.
-2. **Sai phân ngày liên tiếp** để mô tả mức đồng biến trong thay đổi số đơn. Chỉ tính sai phân nếu cả ngày hiện tại và ngày lịch liền trước đều có số liệu.
+Mô tả các trường order_id, region_id, accept_time, ds, tọa độ điểm giao và loại điểm giao (AOI). Một đơn là đơn vị dữ liệu gốc. Một vùng–ngày là đơn vị thống kê. Một ngày ghép tạo thành một cặp quan sát khi tính Pearson. Số đơn là biến định lượng rời rạc. Mã vùng và thứ là nhãn phân nhóm.
 
-Đọc hai ma trận cùng biểu đồ, ghi rõ mẫu số và kiểm tra độ nhạy bằng cửa sổ 27/06–02/10 từng được dùng ở giai đoạn dự báo. Các hệ số mô tả mức liên hệ tuyến tính và có thể phản ánh biến động chung cấp thành phố.
+### 2.2. Kiểm tra khóa, thời gian và tọa độ
 
-## 4. Tiêu chí nghiệm thu
+Kiểm tra tính duy nhất và đầy đủ của order_id, mã vùng, ngày tiếp nhận và tọa độ. Kết quả đối chiếu ghi nhận **31.415 khóa đơn duy nhất**, ngày theo ds khớp ngày của accept_time trên cả 31.415 dòng, và toàn bộ đơn có tọa độ đủ điều kiện xuất bản đồ.
 
-| Hợp phần | Tiêu chí kiểm tra |
-| --- | --- |
-| Bảng vùng–ngày | Một dòng mỗi cặp vùng–ngày, đủ bốn vùng và lịch liên tục. Tổng đơn vùng bằng tổng đơn được xác thực. Ngày thiếu quan sát có giá trị trống. |
-| So sánh chuỗi | Sáu cặp vùng cho mỗi cách đo, kèm số ngày ghép. Sai phân trống ở ngày thiếu và ngày ngay sau khoảng thiếu. Notebook tái tạo được hình và bảng từ mã nguồn chung. |
-| Dữ liệu bản đồ | Mỗi đơn có tọa độ hợp lệ thuộc một ô tại độ phân giải đã chọn. Tổng trên bản đồ khớp với tổng đơn đủ điều kiện khi áp cùng bộ lọc. |
-| Demo | Đổi bộ lọc cập nhật lớp ô, chú giải và thông tin ô. Có trạng thái riêng cho khoảng lọc thiếu dữ liệu. Ghi công OSM hiển thị trực tiếp trên bản đồ. |
+### 2.3. Dựng bảng vùng–ngày
 
-## 5. Tài liệu nền
+Dùng khóa ghép (region_id, ngày), tạo **680 dòng** từ bốn vùng và 170 ngày lịch. Có 163 ngày ghi nhận ít nhất một đơn trong mẫu Jilin. Giữ giá trị khuyết ở **28 dòng** thuộc bảy ngày cả mẫu thiếu quan sát. Gán **0 đơn ghi nhận** ở **38 vùng–ngày** có dữ liệu tại vùng khác trong cùng ngày và lưu cờ zero_assumed để truy vết. Dùng bảng vùng–ngày cho các phân tích thống kê.
+
+### 2.4. Tổng hợp không gian và đối chiếu số đếm
+
+Đối chiếu số đơn từng vùng giữa CSV nguồn, bảng vùng–ngày và dữ liệu bản đồ. Mốc kiểm tra là **31.415 đơn và 293 ô H3 mức 8**. Với ô có đơn thuộc nhiều vùng, tổng hợp theo region_id của từng đơn. Kiểm tra tổng theo ô trên cùng tập đơn đủ điều kiện và cùng bộ lọc.
+
+## Chương 3. Phương pháp phân tích
+
+### 3.1. Thống kê mô tả theo vùng và theo thứ
+
+Với một nhóm vùng–thứ, gọi $x_1,\ldots,x_n$ là số đơn của $n$ ngày hợp lệ. Trung bình mẫu được tính theo công thức:
+
+$$
+\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i.
+$$
+
+Ký hiệu $x_{(1)},\ldots,x_{(n)}$ là các quan sát đã sắp xếp tăng dần. Trung vị mẫu $q_2$ được tính như sau:
+
+$$
+q_2=
+\begin{cases}
+x_{((n+1)/2)}, & n \text{ lẻ},\\[4pt]
+\dfrac{x_{(n/2)}+x_{(n/2+1)}}{2}, & n \text{ chẵn}.
+\end{cases}
+$$
+
+Báo cáo $q_1$, $q_3$, khoảng $[q_1,q_3]$ và độ rộng $q_3-q_1$. Nêu rõ quy tắc tính tứ phân vị dùng trong notebook để đối chiếu với phép tính tay. Lập một bảng **4 vùng × 7 thứ** cho mỗi kỳ. Mỗi nhóm có số ngày, trung bình, trung vị và thông tin tứ phân vị.
+
+### 3.2. Độ lệch so với mức điển hình cùng thứ
+
+Gọi $y_{v,t}$ là số đơn ghi nhận của vùng $v$ vào ngày $t$, $w(t)$ là thứ của ngày $t$ và $m_{v,w}$ là trung vị mẫu $q_2$ của vùng $v$ vào thứ $w$ trong kỳ đang xét. Áp dụng trung vị vào dữ liệu Jilin bằng phép tính:
+
+$$
+e_{v,t}=y_{v,t}-m_{v,w(t)}.
+$$
+
+Độ lệch tính bằng đơn. Giá trị dương biểu thị số đơn cao hơn mức điển hình cùng thứ. Giữ độ lệch khuyết khi ngày thiếu quan sát.
+
+### 3.3. Hệ số tương quan mẫu Pearson giữa các vùng
+
+Với từng cặp vùng, ghép quan sát theo ngày lịch. Gọi $(x_i,y_i)$ là hai giá trị của cùng ngày ghép thứ $i$. Hệ số tương quan mẫu Pearson được tính theo công thức:
+
+$$
+r=\frac{S_{xy}}{\sqrt{S_{xx}\,SST}},
+\qquad S_{xy}=\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y}).
+$$
+
+$$
+S_{xx}=\sum_{i=1}^{n}(x_i-\bar{x})^2,
+\qquad SST=\sum_{i=1}^{n}(y_i-\bar{y})^2.
+$$
+
+Trên **cùng tập ngày hợp lệ**, dùng số đơn gốc để tính $r_{\mathrm{gốc}}$ và độ lệch cùng thứ để tính $r_{\mathrm{điều\ chỉnh}}$. Báo cáo số ngày ghép $n$ và chênh lệch $\Delta r=r_{\mathrm{điều\ chỉnh}}-r_{\mathrm{gốc}}$. Nếu thiếu cặp quan sát hoặc một chuỗi có phương sai bằng 0, để trống hệ số và ghi lý do.
+
+### 3.4. Kiểm tra độ nhạy theo kỳ phân tích
+
+Trong cửa sổ 27/06–02/10, tính lại trung vị theo thứ, độ lệch và cả hai hệ số Pearson. So sánh tác động của điều chỉnh theo thứ trong mỗi kỳ, sau đó so sánh các hệ số giữa hai kỳ. Diễn giải ở mức tương quan mẫu.
+
+## Chương 4. Thiết kế và kiểm tra Atlas
+
+### 4.1. Luồng dữ liệu
+
+Bảng H3 cấp hình học và số đếm cho lớp bản đồ. Bảng vùng–ngày cấp dữ liệu cho chuỗi thời gian và thống kê theo thứ. Bảng cặp vùng lưu loại hệ số, kỳ phân tích và số ngày ghép để tra cứu kết quả.
+
+### 4.2. Bản đồ và chức năng tra cứu
+
+Trình bày khung nhìn tập trung vào khu vực có dữ liệu Jilin, lớp H3 với chú giải **đơn/ô**, bộ lọc khoảng ngày, vùng và AOI, cùng ghi công OpenStreetMap. Mô tả phạm vi vùng quan sát và cách biểu diễn ô có đơn thuộc nhiều vùng. Khi chọn vùng, trình bày hồ sơ theo thứ và chuỗi số đơn thực tế cùng mức điển hình. Khi tra cứu tương quan, hiển thị loại hệ số, kỳ phân tích và số ngày ghép.
+
+### 4.3. Tiêu chí kiểm tra hiển thị
+
+Đối chiếu tổng số đơn trên bản đồ với dữ liệu nguồn khi áp cùng bộ lọc. Kiểm tra trạng thái ngày thiếu và ngày có 0 đơn ghi nhận. Đối chiếu số liệu hiển thị với notebook và bảng CSV.
+
+## Chương 5. Kết quả và thảo luận
+
+Các số liệu minh họa dưới đây lấy từ bản phân tích cục bộ đã dùng để xây dựng đề cương; cần đồng bộ và tái tạo từ mã nguồn trước khi nghiệm thu.
+
+### 5.1. Biến động theo vùng và theo thứ
+
+Trình bày hai bảng vùng × thứ và biểu đồ hồ sơ theo thứ. Mỗi nhận xét nêu số đơn chênh lệch, số ngày quan sát và mức phân tán. Ví dụ kiểm tra tay, vùng 53 có **22 thứ Hai** trong toàn kỳ. Trung bình là $1413/22\approx64{,}23$ đơn/ngày, trung vị là **74 đơn**, khoảng tứ phân vị là **[24; 91] đơn** và độ rộng là **67 đơn**. Ngày 08/08 có **94 đơn**, cao hơn mức điển hình **20 đơn**.
+
+### 5.2. Tương quan gốc và tương quan điều chỉnh
+
+Trình bày bảng sáu cặp vùng cho mỗi kỳ. Đặt hai ma trận Pearson gốc và điều chỉnh cạnh nhau trong từng kỳ. Kết quả đã tính cho thấy $|\Delta r|<0{,}012$ ở cả sáu cặp trong cả hai kỳ. Đọc mức thay đổi này theo phép điều chỉnh đã chọn và phạm vi quan sát của mẫu.
+
+### 5.3. Độ nhạy khi đổi kỳ
+
+Đối chiếu **163 ngày ghép** ở toàn kỳ với **98 ngày ghép** trong cửa sổ. Minh họa bằng cặp **31–165**, có Pearson điều chỉnh giảm từ **0,5393 xuống 0,2401** khi chuyển sang cửa sổ đối chiếu. Đọc cùng biểu đồ số đơn theo ngày và số người giao có bản ghi để thảo luận khả năng độ phủ quan sát thay đổi.
+
+### 5.4. Thảo luận và giới hạn
+
+Tổng hợp mức thay đổi khi điều chỉnh theo thứ và khi chuyển kỳ phân tích. Thảo luận ảnh hưởng của lịch quy ước, quy tắc gán 0 và độ phủ của mẫu. Giới hạn kết luận ở mức đồng biến tuyến tính quan sát được giữa các vùng trong mẫu Jilin.
+
+### 5.5. Liên hệ với khối lượng công việc và bố trí nguồn lực
+
+Dùng mức điển hình và độ phân tán để minh họa cách theo dõi khu vực và ngày có khối lượng đơn cao hoặc biến động mạnh. Số đơn ghi nhận cung cấp thông tin về khối lượng công việc. Đánh giá công suất giao hàng cần thêm dữ liệu về nhân lực, giờ làm và khả năng xử lý đơn trong điều kiện cụ thể.
+
+## Chương 6. Kết luận
+
+Trả lời lần lượt hai câu hỏi nghiên cứu bằng các kết quả định lượng tiêu biểu. Tổng kết ba đầu ra: bảng vùng–ngày có thể đối chiếu, phân tích thống kê có thể tái lập và Atlas để tra cứu kết quả theo vùng. Nêu giới hạn theo mẫu và kỳ quan sát.
+
+## Phụ lục
+
+- Từ điển dữ liệu và bảng đối chiếu 31.415 đơn theo vùng qua các bước.
+- Ví dụ tính tay cho một nhóm vùng–thứ gồm trung bình, trung vị, tứ phân vị và độ lệch của một ngày cụ thể.
+- Ví dụ tính Pearson cho một cặp vùng trên cùng tập ngày ghép, trình bày $S_{xy}$, $S_{xx}$, $SST$ và hai hệ số trước và sau điều chỉnh theo công thức Pearson.
+- Bảng Pearson đầy đủ và hướng dẫn chạy lại notebook, sinh bảng dữ liệu và mở Atlas.
+
+## Tài liệu nền
 
 - Wu và cộng sự, *LaDe: The First Comprehensive Last-mile Delivery Dataset from Industry*. [Bài báo và mô tả dữ liệu](https://arxiv.org/html/2306.10675v3).
-- Hyndman và Athanasopoulos, *Forecasting: Principles and Practice*, mục Stationarity and differencing. [Giáo trình mở](https://otexts.com/fpp3/stationarity.html).
-- H3, *API Quick Reference for Python* và *Tables of Cell Statistics Across Resolutions*. [API Python](https://uber.github.io/h3-py/api_quick.html) · [Độ phân giải](https://h3geo.org/docs/core-library/restable/).
-- Leaflet, *Using GeoJSON with Leaflet*. [Hướng dẫn](https://leafletjs.com/examples/geojson/).
-- OpenStreetMap Foundation, *Tile Usage Policy*. [Điều kiện sử dụng và ghi công](https://operations.osmfoundation.org/policies/tiles/).
+- [H3 — Bảng thống kê theo độ phân giải](https://h3geo.org/docs/core-library/restable/).
+- [Leaflet — Hiển thị GeoJSON](https://leafletjs.com/examples/geojson/).
+- [OpenStreetMap Foundation — Điều kiện sử dụng ô bản đồ và ghi công](https://operations.osmfoundation.org/policies/tiles/).
