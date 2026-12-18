@@ -2,3 +2,31 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 *.pyc
+
+# LaTeX build artifacts and local verification output.
+# Keep the report sources, generated tables/figures and final main.pdf.
+reports/**/*.aux
+reports/**/*.bbl
+reports/**/*.blg
+reports/**/*.fdb_latexmk
+reports/**/*.fls
+reports/**/*.lof
+reports/**/*.log
+reports/**/*.lot
+reports/**/*.out
+reports/**/*.toc
+reports/**/*.xdv
+reports/**/*.dvi
+reports/**/*.synctex.gz
+reports/**/*.synctex(busy)
+reports/**/*.synctex
+reports/**/*.bcf
+reports/**/*.run.xml
+reports/**/*.nav
+reports/**/*.snm
+reports/**/*.vrb
+/reports/*.pdf
+!/reports/main.pdf
+/reports/build/
+/reports/build-check/
+/reports/.latexmk/

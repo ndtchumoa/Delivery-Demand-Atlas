@@ -69,7 +69,7 @@ Hành trình chỉ nối các điểm giao theo thứ tự đã ghi nhận, khô
 - Các bảng và hình thống kê được đối chiếu từ CSV nguồn, CSV phân tích và dữ liệu hồ sơ vùng/Pearson. Phụ lục có đầy đủ 22 ngày thứ Hai của vùng 53 và 98 ngày ghép của cặp 31–165 để minh họa tính toán.
 - Hình 4.2–4.6 sử dụng ảnh giao diện thực tế; chú thích và số liệu minh họa phù hợp với dữ liệu. Không còn khung giữ chỗ.
 - Tái biên dịch độc lập nguồn LaTeX, bao gồm BibTeX, thành công: **40 trang A4, 23 bảng, 10 hình**; không lỗi biên dịch, không cảnh báo LaTeX, không tham chiếu chưa giải quyết.
-- Bản LaTeX và PDF được lưu cục bộ tại `reports/main.tex` và `reports/main.pdf`, không đưa lên Git.
+- [Nguồn LaTeX](../reports/main.tex), [PDF](../reports/main.pdf), tài liệu tham khảo, hình và bảng sinh tự động được cung cấp cùng repository trong `reports/`. Tệp trung gian biên dịch được loại khỏi Git.
 - Mục kiểm tra hiển thị trong báo cáo đã được đối chiếu với phiên bản mã nguồn nghiệm thu, bao gồm kết quả kiểm thử và cách phân biệt ngày thiếu quan sát với ngày có 0 đơn.
 - Báo cáo thống nhất phạm vi đề cương: thống kê mô tả, trung vị cùng thứ, Pearson và độ nhạy theo kỳ. Số đơn được hiểu là số đơn tiếp nhận có bản ghi trong mẫu; lịch 2022 là quy ước. Không suy diễn nhân quả, công suất, dự báo hoặc tối ưu hóa tuyến đường.
 

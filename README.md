@@ -78,6 +78,7 @@ demo/                 Giao diện Atlas bằng HTML/CSS/JavaScript
 demo/data/            JSON và GeoJSON phục vụ Atlas
 tests/                Kiểm thử dữ liệu, thống kê và logic bản đồ
 docs/                 Đề cương, kế hoạch triển khai và biên bản nghiệm thu
+reports/              Báo cáo LaTeX, PDF, tài liệu tham khảo, hình và bảng
 requirements.txt      Dependencies Python
 ```
 
@@ -134,6 +135,25 @@ python -m unittest discover -s tests -v
 node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js tests/test_atlas_routes.js
 ```
 
+### 5. Biên dịch báo cáo
+
+Bản báo cáo cuối cùng có sẵn tại [reports/main.pdf](reports/main.pdf). Mã nguồn LaTeX, tài liệu tham khảo, ảnh giao diện và các bảng/biểu đồ được cung cấp cùng repository.
+
+Để tái tạo các bảng và hình thống kê từ dữ liệu đã đồng bộ, chạy từ thư mục gốc:
+
+```bash
+python reports/generate_report_evidence.py
+```
+
+Cần Python 3.12 trở lên cho script trên và một bản phân phối TeX Live có XeLaTeX, BibTeX, latexmk, font Latin Modern và các gói LaTeX khai báo trong `main.tex`. Biên dịch từ thư mục `reports/`:
+
+```bash
+cd reports
+latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
+```
+
+Kết quả là `reports/main.pdf` (tính từ thư mục gốc). Tệp trung gian biên dịch và các bản PDF kiểm tra cục bộ được loại khỏi Git bằng `.gitignore`.
+
 ## Kết quả phân tích
 
 Phân tích sử dụng bảng 680 dòng vùng–ngày. Bảy ngày toàn thành phố thiếu quan sát được giữ khuyết (28 dòng); 38 vùng–ngày không có đơn trong ngày mẫu có quan sát được gán 0 và lưu cờ riêng. Lịch 2022 là quy ước để xác định thứ trong tuần. Trung vị và độ lệch cùng thứ được tính riêng cho mỗi kỳ; Pearson gốc và điều chỉnh dùng đúng cùng tập ngày ghép chung.
@@ -175,11 +195,13 @@ Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh
 | [Đề cương Đồ án I](docs/project_proposal.md) | Câu hỏi nghiên cứu, phương pháp, phạm vi và tiêu chí kiểm tra |
 | [Kế hoạch triển khai](docs/implementation_plan.md) | Hạng mục triển khai, sản phẩm bàn giao và tiêu chí nghiệm thu |
 | [Biên bản nghiệm thu](docs/acceptance_report.md) | Kết quả nghiệm thu dữ liệu, kiểm thử, notebook, bản đồ và báo cáo |
+| [Báo cáo Đồ án I (PDF)](reports/main.pdf) | Báo cáo hoàn chỉnh, 40 trang A4, 23 bảng và 10 hình |
+| [Mã nguồn LaTeX](reports/main.tex) | Nguồn biên dịch báo cáo; tài nguyên đi kèm trong `reports/` |
 | [Notebook 01](notebooks/01_regional_time_series.ipynb) | Thống kê theo vùng và thứ, Pearson trước/sau điều chỉnh |
 | [Notebook 02](notebooks/02_spatial_coverage.ipynb) | Độ phủ tọa độ, so sánh độ phân giải H3 |
 | [CSV nguồn Jilin](data/raw/delivery_jl.csv) | Dữ liệu cấp đơn của tập con Jilin |
 
-**Trạng thái dự án:** Hoàn thành triển khai và nghiệm thu kỹ thuật theo đề cương. Quy trình tái tạo khớp 7 CSV, 4 JSON/GeoJSON thống kê và dữ liệu 31.415 lượt giao; 40/40 kiểm thử tự động đạt, hai notebook thực thi thành công và các luồng chính trên bản đồ đã được kiểm tra trực tiếp. Báo cáo sáu chương, ba phụ lục (40 trang A4, 23 bảng, 10 hình) đã tái biên dịch thành công; nguồn LaTeX và PDF được lưu cục bộ tại `reports/main.tex` và `reports/main.pdf`, không đưa lên Git. Chi tiết tại [biên bản nghiệm thu](docs/acceptance_report.md).
+**Trạng thái dự án:** Hoàn thành triển khai và nghiệm thu kỹ thuật theo đề cương. Quy trình tái tạo khớp 7 CSV, 4 JSON/GeoJSON thống kê và dữ liệu 31.415 lượt giao; 40/40 kiểm thử tự động đạt, hai notebook thực thi thành công và các luồng chính trên bản đồ đã được kiểm tra trực tiếp. Báo cáo sáu chương, ba phụ lục (40 trang A4, 23 bảng, 10 hình) đã tái biên dịch thành công; nguồn LaTeX, tài nguyên và PDF nằm trong `reports/`. Chi tiết tại [biên bản nghiệm thu](docs/acceptance_report.md).
 
 ## Nguồn dữ liệu và bản đồ
 

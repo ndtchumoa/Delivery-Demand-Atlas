@@ -1,0 +1,25 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.15cm},
+width=0.46\textwidth,height=6.4cm, xmin=-0.3,xmax=6.3,ymin=0,ymax=100,
+xtick={0,1,2,3,4,5,6},xticklabels={T2,T3,T4,T5,T6,T7,CN},
+grid=major,grid style={black!12},tick label style={font=\scriptsize},
+title style={font=\small\bfseries},ylabel style={font=\small},
+every axis plot/.append style={thick,mark size=2.35pt,mark options={solid,line width=0.8pt}}]
+\nextgroupplot[title={Toàn kỳ},ylabel={Trung vị (đơn/ngày)},legend to name=weekdayProfileLegend,legend style={legend columns=4,font=\small,draw=none,/tikz/every even column/.append style={column sep=10pt}}]
+\addplot[ReportAccent,solid,mark=o,mark size=2.75pt] coordinates {(0,61.5) (1,61.0) (2,51.5) (3,47.0) (4,61.0) (5,59.0) (6,61.5)};
+\addlegendentry{Vùng 31}
+\addplot[ReportTerracotta,dashed,mark=square] coordinates {(0,74.0) (1,71.5) (2,77.5) (3,78.5) (4,78.0) (5,73.0) (6,74.5)};
+\addlegendentry{Vùng 53}
+\addplot[ReportOchre,dotted,mark=+,mark size=2.15pt] coordinates {(0,61.5) (1,55.5) (2,58.5) (3,63.5) (4,60.0) (5,66.0) (6,63.0)};
+\addlegendentry{Vùng 129}
+\addplot[ReportUmber,dashdotted,mark=x] coordinates {(0,24.0) (1,23.0) (2,22.5) (3,25.5) (4,21.0) (5,24.0) (6,23.0)};
+\addlegendentry{Vùng 165}
+\nextgroupplot[title={Cửa sổ đối chiếu}]
+\addplot[ReportAccent,solid,mark=o,mark size=2.75pt] coordinates {(0,66.0) (1,60.5) (2,75.0) (3,60.5) (4,63.0) (5,60.0) (6,63.0)};
+\addplot[ReportTerracotta,dashed,mark=square] coordinates {(0,78.5) (1,83.5) (2,90.0) (3,87.5) (4,91.0) (5,79.5) (6,84.5)};
+\addplot[ReportOchre,dotted,mark=+,mark size=2.15pt] coordinates {(0,68.0) (1,75.0) (2,72.5) (3,70.0) (4,68.5) (5,74.0) (6,66.5)};
+\addplot[ReportUmber,dashdotted,mark=x] coordinates {(0,26.5) (1,25.0) (2,26.0) (3,26.5) (4,26.0) (5,24.0) (6,22.5)};
+\end{groupplot}
+\end{tikzpicture}
+\par\vspace{2mm}
+\pgfplotslegendfromname{weekdayProfileLegend}\par

@@ -12,7 +12,7 @@ Căn cứ phạm vi trong [đề cương đồ án](project_proposal.md), dự �
 | Thống kê mô tả | Tính trung bình, trung vị, tứ phân vị, IQR, số ngày quan sát và độ lệch so với trung vị cùng thứ. | 56 nhóm vùng–thứ và 1.072 dòng vùng–ngày trong hai kỳ; kết quả khớp dữ liệu nguồn, CSV và notebook. |
 | Tương quan và độ nhạy | Tính Pearson gốc, Pearson sau điều chỉnh theo trung vị cùng thứ và Δr trên cùng tập ngày ghép; tính lại riêng cho từng kỳ. | 12 cặp–kỳ, 163 và 98 ngày ghép; với cặp 31–165 trong cửa sổ đối chiếu, Pearson gốc 0,2518 và điều chỉnh 0,2401; \|Δr\| < 0,012 đối với mọi cặp trong hai kỳ. |
 | Bản đồ tương tác | Bản đồ H3, mật độ, bộ lọc ngày/vùng/AOI, phạm vi vùng quan sát, tra cứu ô, hồ sơ vùng, Pearson và hành trình minh họa thứ tự giao. | Các luồng chính đã được kiểm tra trực tiếp; kết quả hiển thị thống nhất với bảng phân tích, phân biệt ngày thiếu quan sát và ngày gán 0. Hành trình không phải tuyến đường GPS hoặc bài toán tối ưu lộ trình. |
-| Báo cáo | Hoàn thiện sáu chương, ba phụ lục, công thức, trích dẫn, bảng biểu, ảnh giao diện thực tế và ví dụ tính toán. | 40 trang A4, 23 bảng, 10 hình; nội dung đối chiếu được với dữ liệu, notebook và giao diện. Bản LaTeX và PDF được lưu cục bộ. |
+| Báo cáo | Hoàn thiện sáu chương, ba phụ lục, công thức, trích dẫn, bảng biểu, ảnh giao diện thực tế và ví dụ tính toán. | 40 trang A4, 23 bảng, 10 hình; nội dung đối chiếu được với dữ liệu, notebook và giao diện. Bản LaTeX, PDF và các tài nguyên biên dịch được cung cấp trong `reports/`. |
 | Nghiệm thu kỹ thuật | Tái tạo dữ liệu, kiểm thử tự động, thực thi notebook, kiểm tra trực tiếp giao diện và tái biên dịch báo cáo. | Khớp 7 CSV, 4 JSON/GeoJSON thống kê và dữ liệu 31.415 lượt giao; 40/40 kiểm thử, 2/2 notebook đạt; PDF biên dịch thành công. Chi tiết tại [biên bản nghiệm thu](acceptance_report.md). |
 
 ## Sản phẩm bàn giao
@@ -26,7 +26,7 @@ Căn cứ phạm vi trong [đề cương đồ án](project_proposal.md), dự �
 | Kiểm thử | `tests/` |
 | Hướng dẫn vận hành và tái tạo | [README.md](../README.md) |
 | Đề cương và biên bản nghiệm thu | [Đề cương](project_proposal.md), [Biên bản nghiệm thu](acceptance_report.md) |
-| Báo cáo LaTeX và PDF | `reports/main.tex`, `reports/main.pdf` (lưu cục bộ, không đưa lên Git) |
+| Báo cáo LaTeX và PDF | [Nguồn LaTeX](../reports/main.tex), [PDF](../reports/main.pdf), tài liệu tham khảo và tài nguyên biên dịch trong `reports/` |
 
 ## Tiêu chí nghiệm thu
 

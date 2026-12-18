@@ -1,2 +1,5 @@
 # Exclude TeX report sources from GitHub language statistics.
 *.tex linguist-documentation -linguist-detectable
+
+# The report and its generation helpers are documentation, not application code.
+reports/** linguist-documentation -linguist-detectable
