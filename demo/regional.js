@@ -1,17 +1,43 @@
 "use strict";
 
 const regionalStyles = [
-  { color: "#176a55", dash: "" },
-  { color: "#245c9c", dash: "9 4" },
-  { color: "#9b4b16", dash: "3 4" },
-  { color: "#713d8d", dash: "9 4 3 4" },
+  { color: "#35635c", dash: "" },
+  { color: "#405b78", dash: "9 4" },
+  { color: "#885d22", dash: "3 4" },
+  { color: "#80445a", dash: "9 4 3 4" },
 ];
-const sharedColor = "#65417e";
+const sharedColor = "#493a32";
 const correlationColors = ["#224d85", "#82acd5", "#edf0ed", "#de9b79", "#91391e"];
 const correlationNumber = new Intl.NumberFormat("vi-VN", {
   maximumFractionDigits: 4,
   minimumFractionDigits: 4,
 });
+
+// Keep dashes continuous across H3 vertices, including islands and holes.
+function boundaryPaths(edges) {
+  const adjacent = new Map();
+  for (const [a, b] of edges) {
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const key = from.join(",");
+      if (!adjacent.has(key)) adjacent.set(key, new Map());
+      adjacent.get(key).set(to.join(","), to);
+    }
+  }
+  const paths = [];
+  for (const [a] of edges) {
+    const path = [a];
+    let key = a.join(",");
+    while (adjacent.get(key).size) {
+      const [next, point] = adjacent.get(key).entries().next().value;
+      adjacent.get(key).delete(next);
+      adjacent.get(next).delete(key);
+      path.push(point);
+      key = next;
+    }
+    if (path.length > 1) paths.push(path);
+  }
+  return paths;
+}
 
 function indexRegions(features, demand) {
   const counts = new Map();
@@ -51,7 +77,7 @@ function indexRegions(features, demand) {
       }
     }
     boundaries.set(region, {
-      type: "MultiLineString", coordinates: [...edges.values()],
+      type: "MultiLineString", coordinates: boundaryPaths([...edges.values()]),
     });
   }
   return { regions, counts, shared, exclusive, boundaries };
@@ -146,13 +172,13 @@ function drawRegionalChart(container, series, regions, styles, adjusted, peaks =
     "aria-label": adjusted ? "Biểu đồ độ lệch khỏi trung vị cùng thứ" : "Biểu đồ số đơn theo ngày của vùng",
   });
   const addLabel = (text, attributes) => {
-    const label = svgElement("text", { fill: "#4e625d", "font-size": 11, ...attributes });
+    const label = svgElement("text", { fill: "#59463d", "font-size": 11, ...attributes });
     label.textContent = text;
     svg.append(label);
   };
   for (const value of [...new Set([valuesMin, 0, valuesMax])]) {
     svg.append(svgElement("line", {
-      x1: 42, x2: 570, y1: y(value), y2: y(value), stroke: value ? "#d9e5df" : "#8da69a",
+      x1: 42, x2: 570, y1: y(value), y2: y(value), stroke: value ? "#e6ddd4" : "#a38d80",
     }));
     addLabel(number.format(value), { x: 36, y: y(value) + 4, "text-anchor": "end" });
   }
@@ -249,11 +275,19 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
   function renderBoundaries(active) {
     decorations.clearLayers();
     if (!showsBoundaries()) return;
-    for (const id of regions) {
-      const { color, dash } = styles.get(id);
-      L.geoJSON(boundaries.get(id), { interactive: false, style: {
-        color, dashArray: dash, weight: id === active ? 3 : 2, opacity: .95,
-      } }).addTo(decorations);
+    // Paint all casings first so a shared edge cannot erase another region's stroke.
+    const order = regions.filter(id => id !== active);
+    if (regions.includes(active)) order.push(active);
+    for (const casing of [true, false]) {
+      for (const id of order) {
+        const { color, dash } = styles.get(id);
+        const weight = id === active ? 3.4 : 2.2;
+        L.geoJSON(boundaries.get(id), { interactive: false, smoothFactor: 0, style: {
+          color: casing ? "#fffaf3" : color, weight: casing ? weight + 2.6 : weight,
+          dashArray: casing ? null : dash, opacity: casing ? .9 : 1,
+          lineCap: "round", lineJoin: "round", fill: false,
+        } }).addTo(decorations);
+      }
     }
     const hatch = L.geoJSON(shared, { interactive: false, style: {
       color: sharedColor, weight: 1.6, dashArray: "3 3",
@@ -281,7 +315,8 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     const visible = drawRegionalChart(el("region_chart"), series, [region], styles, false, peaks);
     let note = result ? "Khoảng ngày này thiếu quan sát." : "Chọn khoảng ngày hợp lệ để xem biểu đồ.";
     if (visible) {
-      note = "Vùng " + region + " · " + (controls.aoi.value ? "AOI " + controls.aoi.value : "Tất cả loại AOI");
+      note = "Vùng " + region + " · " + formatDay(result.days[0]) + "–" + formatDay(result.days.at(-1))
+        + " · " + (controls.aoi.value ? "AOI " + controls.aoi.value : "Tất cả loại AOI");
       if (!peaks.length) note += " · 0 đơn trong các ngày có dữ liệu.";
       else {
         const first = peaks[0];
@@ -401,35 +436,45 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
 
   function render(result) {
     const correlation = modeIsCorrelation();
+    const route = mode.value === "route";
     const heatmap = modeIsHeatmap();
     const titles = {
       demand: "Phân bố số đơn",
       heatmap: "Mật độ giao hàng",
+      route: "Hành trình giao hàng",
       correlation: "Tương quan giữa các vùng",
     };
     el("map_title").textContent = titles[mode.value];
     map.getContainer().setAttribute("aria-label", "Bản đồ · " + titles[mode.value]);
     el("map_subtitle").textContent = correlation ? "Pearson theo vùng mốc" : "Lưới H3 mức " + demand.h3_resolution;
-    el("demand_legend").hidden = correlation || heatmap;
+    el("demand_legend").hidden = correlation || heatmap || route;
     el("density_legend").hidden = !heatmap;
-    for (const id of ["cell_detail", "region_detail", "outline_control"]) el(id).hidden = correlation;
+    el("outline_control").hidden = correlation || route;
     for (const id of ["correlation_controls", "correlation_legend", "pair_detail"]) el(id).hidden = !correlation;
     el("boundary_legend").hidden = !showsBoundaries();
     fills.clearLayers();
+    if (route) {
+      decorations.clearLayers();
+      el("boundary_legend").hidden = true;
+      el("map_subtitle").textContent = "Nối thẳng các điểm giao liên tiếp của một shipper. Không phải đường đi GPS thực tế.";
+      return;
+    }
     if (correlation) renderCorrelation();
     else {
       profile.render();
       renderRegionalChart(result);
     }
-    renderBoundaries(correlation ? reference.value : "");
+    renderBoundaries(correlation ? reference.value : controls.region.value);
   }
 
   for (const id of regions) {
     const item = document.createElement("li");
-    const sample = document.createElement("span");
-    sample.className = "boundary_sample";
-    sample.style.borderColor = styles.get(id).color;
-    sample.style.borderTopStyle = styles.get(id).dash ? "dashed" : "solid";
+    const { color, dash } = styles.get(id);
+    const sample = svgElement("svg", { width: 38, height: 12, "aria-hidden": "true" });
+    sample.append(svgElement("path", {
+      d: "M2 6 H36", stroke: color, "stroke-width": 2.2,
+      "stroke-linecap": "round", "stroke-dasharray": dash || "none",
+    }));
     item.append(sample, "Vùng " + id);
     el("region_legend").append(item);
   }

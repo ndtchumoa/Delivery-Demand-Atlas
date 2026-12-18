@@ -3,11 +3,11 @@
 const el = id => document.getElementById(id);
 const number = new Intl.NumberFormat("vi-VN");
 const bins = [
-  { max: 5, label: "1–5", color: "#d6edc4" },
-  { max: 25, label: "6–25", color: "#94d4a4" },
-  { max: 100, label: "26–100", color: "#4aaa8c" },
-  { max: 500, label: "101–500", color: "#22796b" },
-  { max: Infinity, label: "Trên 500", color: "#16483e" },
+  { max: 5, label: "1–5", color: "#f9e5c5" },
+  { max: 25, label: "6–25", color: "#edbb87" },
+  { max: 100, label: "26–100", color: "#d7895c" },
+  { max: 500, label: "101–500", color: "#b05a3c" },
+  { max: Infinity, label: "Trên 500", color: "#743327" },
 ];
 
 function formatDay(iso) {
@@ -74,13 +74,13 @@ function drawChart(series) {
     viewBox: "0 0 600 112", preserveAspectRatio: "none", role: "img",
     "aria-label": "Biểu đồ số đơn mỗi ngày của ô đã chọn",
   });
-  svg.append(svgElement("line", { x1: 0, x2: 600, y1: 8, y2: 8, stroke: "#d9e5df" }));
+  svg.append(svgElement("line", { x1: 0, x2: 600, y1: 8, y2: 8, stroke: "#e6ddd4" }));
   series.forEach(({ day, orders }, index) => {
     const missing = orders === null;
     const height = missing ? 97 : orders * 97 / max;
     const bar = svgElement("rect", {
       x: index * step, y: baseline - Math.max(1, height), width: step * .87,
-      height: Math.max(1, height), fill: missing ? "#dbe4df" : "#22796b",
+      height: Math.max(1, height), fill: missing ? "#e1ddd9" : "#b05a3c",
     });
     const title = svgElement("title", {});
     title.textContent = formatDay(day) + " · " +
@@ -88,7 +88,7 @@ function drawChart(series) {
     bar.append(title);
     svg.append(bar);
   });
-  svg.append(svgElement("line", { x1: 0, x2: 600, y1: baseline, y2: baseline, stroke: "#8da69a" }));
+  svg.append(svgElement("line", { x1: 0, x2: 600, y1: baseline, y2: baseline, stroke: "#a38d80" }));
   const labels = document.createElement("div");
   labels.className = "chart_labels";
   for (const label of [formatDay(series[0].day),
@@ -190,7 +190,7 @@ function initialize(geometry, demand, correlationData, profileData) {
     const active = selectedCell === cell;
     const bin = (heatmap ? densityBins : bins).find(entry => value <= entry.max);
     return {
-      color: active ? "#9d4214" : "#285748",
+      color: active ? "#172f40" : "#59463d",
       weight: active ? 3 : heatmap && value ? 0 : 1,
       fillColor: bin.color,
       fillOpacity: value ? (heatmap ? .9 : .82) : 0,
@@ -201,9 +201,25 @@ function initialize(geometry, demand, correlationData, profileData) {
   function updateSelection(cell) {
     const previous = selectedCell;
     selectedCell = cell;
+    if (cell) focusCell = cell;
     update();
     if (previous !== cell && cell) el("cell_label").scrollIntoView({ block: "nearest" });
   }
+
+  const search = el("cell_search");
+  let focusCell;
+  search.addEventListener("input", () => search.setCustomValidity(""));
+  search.addEventListener("change", () => {
+    const id = search.value.trim().toLowerCase();
+    if (!id) return updateSelection(null);
+    if (!Array.from(el("cell_options").options).some(option => option.value === id)) {
+      search.setCustomValidity("Chọn mã ô đang hiển thị trên bản đồ.");
+      search.reportValidity();
+      return;
+    }
+    updateSelection(id);
+    map.panTo(L.geoJSON(features.get(id)).getBounds().getCenter(), { animate: false });
+  });
 
   function renderCells(result) {
     visible.clearLayers();
@@ -213,6 +229,11 @@ function initialize(geometry, demand, correlationData, profileData) {
     const ids = new Set(values?.keys() || []);
     if (regional.showsBoundaries()) for (const cell of regional.shared) ids.add(cell.id);
     if (selectedCell && result?.observed) ids.add(selectedCell);
+    const cells = [...ids].sort();
+    if (!ids.has(focusCell)) focusCell = cells[0];
+    search.value = selectedCell || "";
+    search.setCustomValidity("");
+    el("cell_options").replaceChildren(...cells.map(id => new Option(id, id)));
     visible.addData([...ids].map(id => features.get(id)));
     visible.eachLayer(layer => {
       const id = layer.feature.id;
@@ -229,11 +250,22 @@ function initialize(geometry, demand, correlationData, profileData) {
       layer.bindTooltip(tip).on("click", () => updateSelection(id));
       const path = layer.getElement();
       path.setAttribute("data-cell-id", id);
-      path.setAttribute("tabindex", "0");
+      path.setAttribute("tabindex", id === focusCell ? "0" : "-1");
       path.setAttribute("role", "button");
       path.setAttribute("aria-pressed", String(selectedCell === id));
       path.setAttribute("aria-label", label);
       path.addEventListener("keydown", event => {
+        const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+        if (step) {
+          event.preventDefault();
+          event.stopPropagation();
+          focusCell = cells[(cells.indexOf(id) + step + cells.length) % cells.length];
+          const next = map.getContainer().querySelector('[data-cell-id="' + focusCell + '"]');
+          path.setAttribute("tabindex", "-1");
+          next.setAttribute("tabindex", "0");
+          next.focus();
+          return;
+        }
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           updateSelection(id);
@@ -245,10 +277,13 @@ function initialize(geometry, demand, correlationData, profileData) {
 
   function update() {
     const correlation = regional.modeIsCorrelation();
-    el("filter_fields").disabled = correlation;
-    el("demand_summary").hidden = correlation;
+    const route = mode.value === "route";
+    routes.setActive(route);
+    el("cell_detail").hidden = dashboard.dataset.view !== "map" || route;
+    el("filter_fields").disabled = correlation || route;
+    el("demand_summary").hidden = correlation || route;
     el("correlation_filter_hint").hidden = !correlation;
-    if (correlation) {
+    if (correlation || route) {
       el("map_notice").hidden = true;
       visible.clearLayers();
       regional.render(null);
@@ -285,6 +320,38 @@ function initialize(geometry, demand, correlationData, profileData) {
     regional.render(result);
   }
 
+  const dashboard = el("dashboard");
+  const mode = el("map_mode");
+  const routes = configureRoutes(map);
+  const views = document.querySelectorAll(".views button");
+  let demandMode = mode.value;
+  for (const button of views) {
+    const view = button.dataset.view;
+    if (view === "correlation" && mode.querySelector('[value="correlation"]').disabled) {
+      button.textContent = "Tương quan (thiếu dữ liệu)";
+      continue;
+    }
+    button.disabled = false;
+    button.addEventListener("click", () => {
+      if (dashboard.dataset.view === view) return;
+      if (dashboard.dataset.view === "map") demandMode = mode.value;
+      mode.value = view === "correlation" ? "correlation" :
+        view === "profile" && demandMode === "route" ? "demand" : demandMode;
+      dashboard.dataset.view = view;
+      for (const item of views) item.setAttribute("aria-pressed", String(item === button));
+      el("region_detail").hidden = view !== "profile";
+      el("cell_detail").hidden = view !== "map";
+      el("pair_series").hidden = view !== "correlation";
+      if (view !== "profile") map.invalidateSize({ animate: false });
+      update();
+    });
+  }
+  const toggle = el("toggle_filters");
+  toggle.addEventListener("click", () => {
+    form.hidden = !form.hidden;
+    toggle.setAttribute("aria-expanded", String(!form.hidden));
+    toggle.textContent = form.hidden ? "Mở bộ lọc" : "Thu gọn bộ lọc";
+  });
   form.addEventListener("change", update);
   form.addEventListener("submit", event => event.preventDefault());
   form.addEventListener("reset", () => setTimeout(update, 0));

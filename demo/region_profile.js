@@ -88,13 +88,13 @@ function drawProfileSeries(profile, selectedDay, color, onSelect) {
   const svg = svgElement("svg", { viewBox: "0 0 600 184", role: "img",
     "aria-label": "Số đơn thực tế và trung vị cùng thứ theo ngày; vạch xám là ngày thiếu quan sát." });
   const label = (text, attrs) => {
-    const node = svgElement("text", { fill: "#4e625d", "font-size": 10, ...attrs });
+    const node = svgElement("text", { fill: "#59463d", "font-size": 10, ...attrs });
     node.textContent = text;
     svg.append(node);
   };
   for (let i = 0; i <= 4; i++) {
     const value = ceiling * i / 4;
-    svg.append(svgElement("line", { x1: left, x2: right, y1: y(value), y2: y(value), stroke: "#d9e5df" }));
+    svg.append(svgElement("line", { x1: left, x2: right, y1: y(value), y2: y(value), stroke: "#e6ddd4" }));
     label(formatProfileNumber(value), { x: left - 6, y: y(value) + 3, "text-anchor": "end" });
   }
   rows.forEach((row, i) => {
@@ -121,7 +121,7 @@ function drawProfileSeries(profile, selectedDay, color, onSelect) {
       fill: "#fff", stroke: color, "stroke-width": 1.5 }));
     if (row.date === selectedDay) {
       svg.append(svgElement("line", { x1: x(index), x2: x(index), y1: top, y2: bottom,
-        stroke: "#38443f", "stroke-dasharray": "3 3" }));
+        stroke: "#59463d", "stroke-dasharray": "3 3" }));
       if (row.city_observed) svg.append(svgElement("circle", { cx: x(index), cy: y(row.demand),
         r: 3.8, fill: color, stroke: "#fff", "stroke-width": 1.25 }));
     }

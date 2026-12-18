@@ -14,6 +14,7 @@
   <script defer src="./region_profile.js"></script>
   <script defer src="./regional.js"></script>
   <script defer src="./density.js"></script>
+  <script defer src="./routes.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -25,10 +26,35 @@
     </div>
   </header>
 
-  <main class="wrap dashboard">
+  <nav class="wrap views" aria-label="Khu vực phân tích">
+    <button data-view="map" aria-pressed="true" disabled>Khám phá bản đồ</button>
+    <button data-view="profile" aria-pressed="false" disabled>Hồ sơ vùng</button>
+    <button data-view="correlation" aria-pressed="false" disabled>Tương quan</button>
+  </nav>
+  <main class="wrap dashboard" id="dashboard" data-view="map">
     <aside aria-label="Bộ lọc và tổng quan">
-      <section class="card filters">
-        <h2>Bộ lọc</h2>
+      <section class="card filters" id="route_panel" hidden>
+        <h2>Hành trình giao hàng</h2>
+        <fieldset id="route_fields" disabled>
+          <label>Ngày giao<input id="route_day" type="date" required></label>
+          <label>Shipper (mã thay thế)<select id="route_driver"></select></label>
+          <div class="route_times">
+            <label>Từ giờ<input type="time" id="route_from" value="00:00" required></label>
+            <label>Đến giờ<input type="time" id="route_to" value="23:59" required></label>
+          </div>
+          <div>
+            <label class="check_control"><input type="checkbox" id="route_vertices" checked>Đỉnh (V) · Điểm giao</label>
+            <label class="check_control"><input type="checkbox" id="route_edges" checked>Cạnh (E) · Hướng giao</label>
+            <label class="check_control"><input type="checkbox" id="route_numbers" checked>Hiện số thứ tự</label>
+          </div>
+          <button id="route_play" disabled>Phát hành trình</button>
+          <button id="route_reset">Đặt lại</button>
+        </fieldset>
+        <p class="hint">Lọc theo giờ giao, gồm cả phút kết thúc. Năm 2022 là quy ước lịch.</p>
+      </section>
+      <section class="card filters" id="demand_filters">
+        <h2>Bộ lọc bản đồ</h2>
+        <button id="toggle_filters" aria-expanded="true" aria-controls="filters">Thu gọn bộ lọc</button>
         <form id="filters">
           <fieldset id="filter_fields" disabled>
             <div class="date_fields">
@@ -61,15 +87,17 @@
           <button id="fit_map" type="button" disabled>Về toàn vùng</button>
         </header>
         <div class="map_controls">
-          <label>Hiển thị<select id="map_mode" disabled>
+          <label id="layer_choice">Lớp bản đồ<select id="map_mode" disabled>
             <option value="demand">Số đơn theo ô</option>
-            <option value="heatmap">Heatmap mật độ</option>
-            <option value="correlation">Tương quan giữa các vùng</option>
+            <option value="heatmap">Mật độ làm mượt</option>
+            <option value="route">Hành trình giao hàng</option>
+            <option value="correlation" hidden>Tương quan giữa các vùng</option>
           </select></label>
           <label id="outline_control" class="check_control">
             <input id="show_regions" type="checkbox" disabled> Ranh giới vùng quan sát
           </label>
           <fieldset id="correlation_controls" hidden>
+            <legend class="hint">Theo kỳ nghiên cứu · Mọi AOI · Năm 2022 là quy ước lịch</legend>
             <label>Vùng mốc<select id="reference_region"></select></label>
             <label>Cách tính Pearson<select id="correlation_transform">
               <option value="raw">Số đơn gốc</option>
@@ -81,9 +109,18 @@
             </select></label>
           </fieldset>
         </div>
+        <div id="route_info" hidden>
+          <div class="map_footer"><strong id="route_totals"></strong><span id="route_span"></span></div>
+          <p id="route_status" role="status"></p>
+        </div>
         <div class="map_frame">
+          <a class="skip_map" href="#cell_detail">Bỏ qua bản đồ, đến chi tiết ô</a>
           <div id="map" role="region" aria-label="Bản đồ số đơn theo ô H3" aria-describedby="zoom_hint"></div>
           <p id="map_notice" class="map_notice" hidden></p>
+        </div>
+        <div class="map_footer" id="route_legend" hidden>
+          <span class="route_first">Điểm đầu</span><span class="route_middle">Điểm giao</span>
+          <span class="route_last">Điểm cuối</span><span>→ Thứ tự giao trong khoảng chọn</span>
         </div>
         <div class="map_footer" id="demand_legend">
           <span>Số đơn mỗi ô</span>
@@ -104,13 +141,20 @@
           <ul id="region_legend"></ul>
           <span class="legend_item"><span class="swatch shared_swatch"></span>Ô có đơn từ nhiều vùng</span>
         </div>
-        <p id="zoom_hint" class="hint tile_status">Cuộn chuột hoặc dùng hai ngón trên bàn di chuột để thu phóng bản đồ.</p>
+        <p id="zoom_hint" class="hint tile_status">Cuộn để thu phóng. <span id="cell_keys">Khi ô H3 có tiêu điểm, dùng phím mũi tên để duyệt theo mã ô và Enter để chọn.</span></p>
         <p id="tile_status" class="hint tile_status" role="status" hidden>Nền OpenStreetMap tải chưa đầy đủ. Các lớp dữ liệu vẫn dùng được.</p>
       </section>
 
-      <section class="card detail" id="cell_detail" aria-labelledby="detail_title">
+      <section class="card detail profile_body" id="route_detail" tabindex="-1" hidden>
+        <h3>Chi tiết hành trình</h3>
+        <label>Điểm hoặc chặng giao<select id="route_item"></select></label>
+        <p id="route_description" role="status"></p>
+      </section>
+      <section class="card detail" id="cell_detail" tabindex="-1" aria-labelledby="detail_title">
         <header class="card_header">
-          <div><h2 id="detail_title">Số đơn theo ngày</h2><p class="hint" id="cell_label" aria-live="polite">Chọn một ô trên bản đồ để xem chuỗi ngày.</p></div>
+          <div><h2 id="detail_title">Số đơn theo ngày <small>Theo bộ lọc bản đồ</small></h2><p class="hint" id="cell_label" aria-live="polite">Chọn một ô trên bản đồ để xem chuỗi ngày.</p></div>
+          <label>Tra cứu ô H3<input type="search" id="cell_search" list="cell_options" placeholder="Nhập mã ô" autocomplete="off"></label>
+          <datalist id="cell_options"></datalist>
           <button id="clear_cell" type="button" hidden>Bỏ chọn ô</button>
         </header>
         <div id="chart_area" hidden>
@@ -119,9 +163,9 @@
           <p class="hint chart_key"><span aria-hidden="true"></span> Vạch xám chỉ ngày thiếu quan sát. Ngày có 0 đơn nằm trên đường cơ sở.</p>
         </div>
       </section>
-      <section class="card detail" id="region_detail" aria-labelledby="region_detail_title">
+      <section class="card detail" id="region_detail" hidden aria-labelledby="region_detail_title">
         <header class="card_header regional_header">
-          <h2 id="region_detail_title">Hồ sơ vùng</h2>
+          <h2 id="region_detail_title">Hồ sơ vùng <small>Theo kỳ nghiên cứu</small></h2>
           <label>Vùng phân tích<select id="chart_region" disabled></select></label>
         </header>
         <p class="hint profile_body" id="profile_unavailable" hidden>Chưa tải được dữ liệu hồ sơ vùng chính thức. Biểu đồ theo bộ lọc vẫn dùng được.</p>
@@ -133,18 +177,9 @@
             </select></label>
             <p id="profile_scope" class="hint" role="status"></p>
           </div>
-          <p class="hint profile_note">Hồ sơ nghiên cứu dùng tất cả đơn ghi nhận trong kỳ đã chọn, độc lập với bộ lọc ngày và AOI của bản đồ.</p>
-          <h3>Thống kê theo thứ (đơn/ngày)</h3>
-          <div class="profile_table_wrap" tabindex="0" role="region" aria-label="Bảng thống kê theo thứ">
-            <table class="profile_table">
-              <thead><tr><th scope="col">Thứ</th><th scope="col">Trung bình</th><th scope="col">Trung vị</th>
-                <th scope="col">[Q1; Q3]</th><th scope="col">IQR</th><th scope="col">Số ngày</th><th scope="col">Gán 0</th></tr></thead>
-              <tbody id="profile_weekdays"></tbody>
-            </table>
-          </div>
-          <p class="hint profile_note">Số ngày là số ngày có quan sát; Gán 0 là số ngày được gán 0 trong nhóm. IQR = Q3 − Q1.</p>
+          <p class="hint profile_note">Hồ sơ dùng tất cả đơn ghi nhận của vùng trong kỳ, độc lập với bộ lọc ngày và AOI của bản đồ. Năm 2022 là quy ước lịch để xác định thứ.</p>
           <h3>Số đơn thực tế và trung vị cùng thứ</h3>
-          <div class="profile_series" id="profile_series"></div>
+          <div class="profile_series" id="profile_series" tabindex="0"></div>
           <div class="profile_key hint">
             <span class="actual_key" id="profile_actual_key">Thực tế</span><span class="median_key">Trung vị cùng thứ</span>
             <span class="missing_key">Thiếu quan sát</span><span class="zero_key">Ngày gán 0</span>
@@ -159,11 +194,20 @@
             <div><dt>Độ lệch (đơn)</dt><dd id="profile_deviation">—</dd></div>
           </dl>
           <p class="hint profile_note">Trung vị vẫn biểu thị mức điển hình của thứ đó trong kỳ; ngày thiếu quan sát không có số đơn thực tế hay độ lệch.</p>
+          <h3>Thống kê theo thứ (đơn/ngày)</h3>
+          <div class="profile_table_wrap" tabindex="0" role="region" aria-label="Bảng thống kê theo thứ">
+            <table class="profile_table">
+              <thead><tr><th scope="col">Thứ</th><th scope="col">Trung bình</th><th scope="col">Trung vị</th>
+                <th scope="col">[Q1; Q3]</th><th scope="col">IQR</th><th scope="col">Số ngày</th><th scope="col">Gán 0</th></tr></thead>
+              <tbody id="profile_weekdays"></tbody>
+            </table>
+          </div>
+          <p class="hint profile_note">Số ngày là số ngày có quan sát; Gán 0 là số ngày được gán 0 trong nhóm. IQR = Q3 − Q1.</p>
         </div>
-        <section class="filtered_region" aria-label="Biểu đồ theo bộ lọc bản đồ">
-        <h3>Biểu đồ theo bộ lọc bản đồ</h3>
+        <details class="filtered_region">
+          <summary>Biểu đồ theo bộ lọc bản đồ</summary>
         <p class="hint" id="region_chart_status" role="status"></p>
-        <div class="region_chart" id="region_chart"></div>
+        <div class="region_chart" id="region_chart" tabindex="0"></div>
         <p class="hint chart_key" id="region_chart_key" hidden><span class="peak_key" aria-hidden="true"></span>
           Đỉnh số đơn. Khoảng ngắt chỉ ngày thiếu quan sát. Biểu đồ dùng khoảng ngày và loại AOI đang lọc.</p>
         <section id="weekday_section" class="weekday_section" aria-labelledby="weekday_title" hidden>
@@ -171,7 +215,7 @@
           <ul id="weekday_chart" class="weekday_chart" aria-label="Số đơn trung bình và số ngày quan sát theo thứ"></ul>
           <p class="hint">Tính trên ngày có quan sát, kể cả ngày có 0 đơn theo bộ lọc. Dấu — chỉ thứ thiếu quan sát trong khoảng chọn.</p>
         </section>
-        </section>
+        </details>
       </section>
 
       <section class="card detail" id="pair_detail" aria-labelledby="pair_detail_title" hidden>
@@ -187,7 +231,10 @@
           <div class="pair_metric_adjusted"><dt>Pearson điều chỉnh</dt><dd id="pair_adjusted_r">—</dd></div>
           <div><dt>Δr (điều chỉnh − gốc)</dt><dd id="pair_delta_r">—</dd></div>
         </dl>
-        <div class="region_chart" id="pair_chart"></div>
+      </section>
+      <section class="card detail" id="pair_series" hidden>
+        <h3>Chuỗi ngày ghép của hai vùng</h3>
+        <div class="region_chart" id="pair_chart" tabindex="0"></div>
         <div id="pair_chart_key" class="hint pair_key" hidden></div>
         <p id="pair_chart_note" class="hint pair_scope" hidden></p>
       </section>

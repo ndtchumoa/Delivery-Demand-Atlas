@@ -1,0 +1,67 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const data = require("../demo/data/delivery_routes.json");
+const source = fs.readFileSync(require.resolve("../demo/routes.js"), "utf8");
+const api = vm.runInNewContext(source + "\n({validateRoutes, routeWindow, routeDuration})");
+
+test("delivery export covers the full sample, grouped by delivery day and courier", () => {
+  const days = api.validateRoutes(data);
+  assert.equal(Object.keys(days).length, 164);
+  assert.equal(new Set(Object.values(days).flatMap(Object.keys)).size, 57);
+  assert.equal(Object.values(days).flatMap(Object.values).flat().length, 31415);
+});
+
+test("include whole end minute, distinguish empty, single and invalid windows", () => {
+  const rows = [["08:00:00"], ["08:01:59"], ["08:02:00"]];
+  assert.deepEqual(api.routeWindow(rows, "08:00", "08:01"), rows.slice(0, 2));
+  assert.equal(api.routeWindow(rows, "08:01", "08:01").length, 1);
+  assert.equal(api.routeWindow(rows, "09:00", "10:00").length, 0);
+  assert.equal(api.routeWindow(rows, "10:00", "09:00"), null);
+  assert.equal(api.routeDuration("08:59:55", "09:01:01"), "1 phút 6 giây");
+});
+
+test("reject ambiguous order and invalid coordinates", () => {
+  const row = ["11:00:00", 43, 126, 31, 1];
+  const check = rows => api.validateRoutes({...data, days: {"2022-05-12": {ABCD: rows}}});
+  assert.throws(() => check([row, row]));
+  assert.throws(() => check([[row[0], 100, 126, 31, 1]]));
+});
+
+test("route controls, graph size, pause and teardown", async () => {
+  const nodes = {};
+  const el = id => nodes[id] ??= {
+    checked: true, validity: {valid: true}, style: {},
+    addEventListener(type, fn) { this[type] = fn; },
+    replaceChildren(...options) { this.value = options[0]?.value || ""; this.options = options; },
+    add(option) { this.options.push(option); },
+  };
+  const layers = [];
+  const layer = {addTo() { return this; }, clearLayers() { layers.length = 0; }};
+  const shape = () => ({on() { return this; }, addTo() { layers.push(this); }});
+  const point = {equals: () => false, add() { return this; }, divideBy() { return this; }};
+  let tick;
+  const configure = vm.runInNewContext(source + "\nconfigureRoutes", {
+    el, loadJSON: async () => data,
+    Option: function(label, value) { this.value = value; },
+    document: {querySelector: el, createElement: () => ({style: {}})},
+    L: {layerGroup: () => layer, latLng: () => point, latLngBounds() {}, marker: shape, polyline: shape, divIcon() {}},
+    setInterval(fn) { tick = fn; return 1; }, clearInterval() { tick = null; },
+  });
+  const routes = configure({getCenter() {}, getZoom() {}, closePopup() {}, fitBounds() {},
+    project: () => point, unproject() {}, setView() {}});
+  await routes.setActive(true);
+  const n = data.days[el("route_day").value][el("route_driver").value].length;
+  assert.equal(el("route_item").options.length, 2*n-1);
+  assert.equal(layers.length, n+3*(n-1));
+  el("route_play").click();
+  assert.equal(layers.length, 1);
+  tick();
+  el("route_play").click();
+  assert.equal(tick, null);
+  el("route_play").click();
+  await routes.setActive(false);
+  assert.equal(tick, null);
+  assert.equal(layers.length, 0);
+});
