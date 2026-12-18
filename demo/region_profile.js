@@ -75,7 +75,8 @@ function drawProfileWeekdays(profile) {
   }
 }
 
-function drawProfileSeries(profile, selectedDay, color, onSelect) {
+function drawProfileSeries(profile, selectedDay, onSelect) {
+  const color = "var(--actual-color)";
   const container = el("profile_series");
   container.replaceChildren();
   const rows = profile.daily;
@@ -101,7 +102,7 @@ function drawProfileSeries(profile, selectedDay, color, onSelect) {
     if (!row.city_observed) svg.append(svgElement("rect", { x: left + i * step, y: top,
       width: step, height: bottom - top, fill: "#d8dfdc" }));
   });
-  for (const [field, stroke, dash] of [["weekday_median", "#91501d", "5 3"], ["demand", color, ""]]) {
+  for (const [field, stroke, dash] of [["weekday_median", "var(--median-color)", "7 3"], ["demand", color, "none"]]) {
     let path = "", preceding = false;
     rows.forEach((row, index) => {
       const value = row[field];
@@ -123,7 +124,7 @@ function drawProfileSeries(profile, selectedDay, color, onSelect) {
       svg.append(svgElement("line", { x1: x(index), x2: x(index), y1: top, y2: bottom,
         stroke: "#59463d", "stroke-dasharray": "3 3" }));
       if (row.city_observed) svg.append(svgElement("circle", { cx: x(index), cy: y(row.demand),
-        r: 3.8, fill: color, stroke: "#fff", "stroke-width": 1.25 }));
+        class: "selected_day", r: 3.8, fill: color, stroke: "#fff", "stroke-width": 1.25 }));
     }
     const hit = svgElement("rect", { x: left + index * step, y: top, width: step,
       height: bottom - top, fill: "transparent", class: "profile_day_hit" });
@@ -138,7 +139,7 @@ function drawProfileSeries(profile, selectedDay, color, onSelect) {
   container.append(svg);
 }
 
-function configureRegionProfile(data, regions, chartRegion, styles) {
+function configureRegionProfile(data, regions, chartRegion) {
   const periodControl = el("profile_period");
   const dayControl = el("profile_date");
   let model;
@@ -163,11 +164,10 @@ function configureRegionProfile(data, regions, chartRegion, styles) {
       formatDay(period.end) + " · Mọi loại AOI · " +
       profile.daily.filter(row => row.city_observed).length + "/" + profile.daily.length + " ngày quan sát";
     drawProfileWeekdays(profile);
-    drawProfileSeries(profile, dayControl.value, styles.get(region).color, day => {
+    drawProfileSeries(profile, dayControl.value, day => {
       dayControl.value = day;
       render();
     });
-    el("profile_actual_key").style.setProperty("--series-color", styles.get(region).color);
     el("profile_day_status").textContent = formatDay(row.date) + " · " + weekdayLabels[row.weekday] + " · " + profileDayStatus(row);
     el("profile_day_status").dataset.state = row.city_observed ? (row.zero_assumed ? "zero" : "observed") : "missing";
     el("profile_actual").textContent = formatProfileNumber(row.demand);

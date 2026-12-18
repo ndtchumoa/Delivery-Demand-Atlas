@@ -230,12 +230,15 @@ function drawRegionalChart(container, series, regions, styles, adjusted, peaks =
 
 function configureRegions(map, features, demand, calendar, controls, update, correlationData, profileData) {
   // Convert CSS pixels to the 600-unit SVG coordinate system as the chart resizes.
-  const pairChart = el("pair_chart");
-  new ResizeObserver(([entry]) => {
-    const scale = 600 / Math.max(720, entry.contentRect.width);
-    pairChart.style.setProperty("--axis-size", 13 * scale + "px");
-    pairChart.style.setProperty("--dot-radius", 2.5 * scale + "px");
-  }).observe(pairChart);
+  const chartObserver = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      const scale = 600 / Math.max(720, contentRect.width);
+      target.style.setProperty("--axis-size", 13 * scale + "px");
+      target.style.setProperty("--dot-radius", 2.5 * scale + "px");
+    }
+  });
+  chartObserver.observe(el("pair_chart"));
+  chartObserver.observe(el("profile_series"));
   const indexed = indexRegions(features, demand);
   const { regions, shared, exclusive, boundaries, counts } = indexed;
   const styles = new Map(regions.map((id, index) => [id, regionalStyles[index % regionalStyles.length]]));
@@ -249,7 +252,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     reference.add(new Option("Vùng " + id, id));
     chartRegion.add(new Option("Vùng " + id, id));
   }
-  const profile = configureRegionProfile(profileData, regions, chartRegion, styles);
+  const profile = configureRegionProfile(profileData, regions, chartRegion);
   let correlationModel = null;
   try {
     correlationModel = indexCorrelationData(correlationData, regions);

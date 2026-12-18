@@ -136,10 +136,11 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .profile_day_hit { cursor: crosshair; }
 .profile_key { display: flex; flex-wrap: wrap; gap: 7px 18px; margin: 3px 0 13px; }
 .profile_key span::before { display: inline-block; content: ""; width: 16px; margin-right: 5px; vertical-align: middle; }
-.actual_key::before { border-top: 3px solid var(--series-color); }
-.median_key::before { border-top: 2px dashed #91501d; }
+#profile_content { --actual-color: #17658a; --median-color: #b44b23; }
+.actual_key::before { border-top: 2px solid var(--actual-color); }
+.median_key::before { border-top: 2px dashed var(--median-color); }
 .missing_key::before { height: 12px; background: #d8dfdc; }
-.zero_key::before { width: 8px !important; height: 8px; border: 2px solid var(--accent); border-radius: 50%; }
+.zero_key::before { width: 8px !important; height: 8px; border: 2px solid var(--actual-color); border-radius: 50%; }
 .profile_day_controls { border-top: 1px solid var(--line); padding-top: 12px; }
 .profile_day_controls label { flex-basis: 160px; }
 .profile_day_controls [data-state="missing"] { color: #635544; }
@@ -157,11 +158,12 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .pair_metrics[data-measure="raw"] .pair_metric_raw, .pair_metrics[data-measure="adjusted"] .pair_metric_adjusted { border-color: var(--accent); background: #f9ebe3; }
 #correlation_filter_hint { border-left: 3px solid var(--accent); padding-left: 10px; }
 .pair_key { display: flex; gap: 16px; padding: 0 17px 11px; }
-#pair_chart text { font-size: var(--axis-size, 8px); }
-#pair_chart circle { r: var(--dot-radius, 1.5px); }
-#pair_chart path, #pair_chart line { vector-effect: non-scaling-stroke; }
-#pair_chart path { stroke-width: 1.75px; }
-#pair_chart line { stroke-width: 1px; }
+:is(#pair_chart, #profile_series) text { font-size: var(--axis-size, 8px); }
+:is(#pair_chart, #profile_series) circle { r: var(--dot-radius, 1.5px); }
+#profile_series circle.selected_day { r: calc(1.6 * var(--dot-radius, 1.5px)); }
+:is(#pair_chart, #profile_series) :is(path, line, circle) { vector-effect: non-scaling-stroke; }
+:is(#pair_chart, #profile_series) path { stroke-width: 1.75px; }
+:is(#pair_chart, #profile_series) line { stroke-width: 1px; }
 .pair_key span::before { content: ""; display: inline-block; width: 26px; border-top: 2px var(--series-line) var(--series-color); margin-right: 6px; vertical-align: middle; }
 .page_footer { padding-bottom: 18px; color: var(--muted); font-size: .78rem; }
 .leaflet-container .leaflet-control-attribution { color: #342821; background: #fffffff2; }
