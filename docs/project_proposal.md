@@ -6,7 +6,7 @@ Trực quan hóa và phân tích biến động số đơn giao hàng tại Jili
 
 ## Chương 1. Giới thiệu đề tài
 
-### 1.1. Bối cảnh và lý do chọn đề tài
+### 1.1. Bối cảnh
 
 Giới thiệu giao hàng chặng cuối và tập con Jilin của LaDe-D. Tổng hợp dữ liệu cấp đơn theo vùng và ngày để quan sát mức điển hình, độ dao động và sự đồng biến giữa các vùng. Dùng bản đồ tương tác để tra cứu kết quả theo vị trí.
 
@@ -23,9 +23,9 @@ Chỉ tiêu nghiên cứu là **số đơn được người giao tiếp nhận 
 
 Phân tích bốn vùng 31, 53, 129 và 165. Phân tích chính dùng toàn kỳ **12/05–28/10**. Kiểm tra độ nhạy dùng cửa sổ **27/06–02/10**. Thứ trong tuần được gán theo **lịch quy ước 2022** vì trường ngày dùng trong dữ liệu nguồn chỉ cho biết tháng và ngày.
 
-### 1.5. Sản phẩm
+### 1.5. Ý nghĩa và đóng góp của đề tài
 
-Quy trình xử lý có thể chạy lại, notebook thống kê, bảng kết quả theo thứ và theo cặp vùng, cùng Atlas tương tác trên nền OpenStreetMap.
+Đề tài cung cấp quy trình xử lý có thể tái tạo, notebook thống kê, bảng kết quả theo thứ và theo cặp vùng, cùng hệ thống bản đồ tương tác trên nền OpenStreetMap. Các sản phẩm giúp đối chiếu số liệu, nhận biết đặc trưng biến động số đơn và tra cứu kết quả theo không gian; không suy ra quan hệ nhân quả hoặc công suất giao hàng từ số đơn.
 
 ## Chương 2. Dữ liệu và tiền xử lý
 
@@ -97,11 +97,11 @@ Trên **cùng tập ngày hợp lệ**, dùng số đơn gốc để tính $r_{\
 
 Trong cửa sổ 27/06–02/10, tính lại trung vị theo thứ, độ lệch và cả hai hệ số Pearson. So sánh tác động của điều chỉnh theo thứ trong mỗi kỳ, sau đó so sánh các hệ số giữa hai kỳ. Diễn giải ở mức tương quan mẫu.
 
-## Chương 4. Thiết kế và kiểm tra Atlas
+## Chương 4. Thiết kế và kiểm tra bản đồ tương tác
 
-### 4.1. Luồng dữ liệu
+### 4.1. Công cụ trực quan hóa và luồng dữ liệu
 
-Bảng H3 cấp hình học và số đếm cho lớp bản đồ. Bảng vùng–ngày cấp dữ liệu cho chuỗi thời gian và thống kê theo thứ. Bảng cặp vùng lưu loại hệ số, kỳ phân tích và số ngày ghép để tra cứu kết quả.
+Hệ thống sử dụng H3 để tổng hợp không gian, Leaflet và OpenStreetMap để hiển thị bản đồ, HTML/CSS/JavaScript và SVG cho các thành phần giao diện, biểu đồ. Bảng H3 cấp hình học và số đếm cho lớp bản đồ. Bảng vùng–ngày cấp dữ liệu cho chuỗi thời gian và thống kê theo thứ. Bảng cặp vùng lưu loại hệ số, kỳ phân tích và số ngày ghép để tra cứu kết quả.
 
 ### 4.2. Bản đồ và chức năng tra cứu
 
@@ -111,9 +111,9 @@ Trình bày khung nhìn tập trung vào khu vực có dữ liệu Jilin, lớp 
 
 Đối chiếu tổng số đơn trên bản đồ với dữ liệu nguồn khi áp cùng bộ lọc. Kiểm tra trạng thái ngày thiếu và ngày có 0 đơn ghi nhận. Đối chiếu số liệu hiển thị với notebook và bảng CSV.
 
-## Chương 5. Kết quả và thảo luận
+## Chương 5. Kết quả
 
-Các số liệu minh họa dưới đây đã được tái tạo từ dữ liệu nguồn bằng mã phân tích thống kê và đối chiếu với notebook. Cần kiểm tra sự đồng nhất với Atlas và báo cáo trước khi nghiệm thu cuối.
+Các số liệu minh họa dưới đây được tái tạo từ dữ liệu nguồn bằng mã phân tích thống kê và đã đối chiếu với notebook, các bảng CSV, hệ thống bản đồ tương tác và báo cáo. Kết quả kiểm tra được trình bày trong [biên bản nghiệm thu](acceptance_report.md).
 
 ### 5.1. Biến động theo vùng và theo thứ
 

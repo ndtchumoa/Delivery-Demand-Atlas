@@ -77,7 +77,7 @@ outputs/analysis/     Các bảng CSV kết quả
 demo/                 Giao diện Atlas bằng HTML/CSS/JavaScript
 demo/data/            JSON và GeoJSON phục vụ Atlas
 tests/                Kiểm thử dữ liệu, thống kê và logic bản đồ
-docs/                 Đề cương và kế hoạch triển khai
+docs/                 Đề cương, kế hoạch triển khai và biên bản nghiệm thu
 requirements.txt      Dependencies Python
 ```
 
@@ -173,13 +173,13 @@ Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh
 | Tài liệu | Nội dung |
 | --- | --- |
 | [Đề cương Đồ án I](docs/project_proposal.md) | Câu hỏi nghiên cứu, phương pháp, phạm vi và tiêu chí kiểm tra |
-| [Kế hoạch triển khai](docs/implementation_plan.md) | Tiến độ theo 6 buổi và checklist nghiệm thu |
-| [Biên bản nghiệm thu](docs/acceptance_report.md) | Kết quả tái tạo, kiểm thử tự động, notebook, kiểm tra bản đồ và việc còn lại |
+| [Kế hoạch triển khai](docs/implementation_plan.md) | Hạng mục triển khai, sản phẩm bàn giao và tiêu chí nghiệm thu |
+| [Biên bản nghiệm thu](docs/acceptance_report.md) | Kết quả nghiệm thu dữ liệu, kiểm thử, notebook, bản đồ và báo cáo |
 | [Notebook 01](notebooks/01_regional_time_series.ipynb) | Thống kê theo vùng và thứ, Pearson trước/sau điều chỉnh |
 | [Notebook 02](notebooks/02_spatial_coverage.ipynb) | Độ phủ tọa độ, so sánh độ phân giải H3 |
 | [CSV nguồn Jilin](data/raw/delivery_jl.csv) | Dữ liệu cấp đơn của tập con Jilin |
 
-Tiến độ báo cáo: Buổi 4 và Buổi 5 đã hoàn thành. Báo cáo sáu chương và ba phụ lục đã bổ sung nhận xét giảng viên, trích dẫn, công cụ trực quan hóa và ảnh giao diện Hình 4.2–4.6. Bản LaTeX duy nhất `reports/main.tex` và PDF `reports/main.pdf` (40 trang, 23 bảng, 10 hình) được lưu cục bộ, không đưa lên Git. Buổi 6 đã tái tạo khớp 7 CSV và 4 JSON/GeoJSON trên phiên bản `3a50c04`, chạy thành công cả hai notebook; sau khi chốt UI/UX, kiểm thử hồi quy tự động đạt 40/40 (25 Python, 15 JavaScript) và PDF tái biên dịch thành công. Chi tiết phạm vi kiểm tra và các bước còn lại tại biên bản nghiệm thu.
+**Trạng thái dự án:** Hoàn thành triển khai và nghiệm thu kỹ thuật theo đề cương. Quy trình tái tạo khớp 7 CSV, 4 JSON/GeoJSON thống kê và dữ liệu 31.415 lượt giao; 40/40 kiểm thử tự động đạt, hai notebook thực thi thành công và các luồng chính trên bản đồ đã được kiểm tra trực tiếp. Báo cáo sáu chương, ba phụ lục (40 trang A4, 23 bảng, 10 hình) đã tái biên dịch thành công; nguồn LaTeX và PDF được lưu cục bộ tại `reports/main.tex` và `reports/main.pdf`, không đưa lên Git. Chi tiết tại [biên bản nghiệm thu](docs/acceptance_report.md).
 
 ## Nguồn dữ liệu và bản đồ
 
@@ -187,4 +187,3 @@ Tiến độ báo cáo: Buổi 4 và Buổi 5 đã hoàn thành. Báo cáo sáu 
 - [H3](https://h3geo.org/) — chỉ mục không gian dạng lưới lục giác.
 - [Leaflet](https://leafletjs.com/) — thư viện bản đồ tương tác.
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — nền bản đồ, ghi công trực tiếp trên Atlas.
-
