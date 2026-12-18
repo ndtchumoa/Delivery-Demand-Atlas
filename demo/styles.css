@@ -1,5 +1,8 @@
 :root {
   color-scheme: light;
+  --chart-primary: #17658a;
+  --chart-secondary: #b44b23;
+  --chart-missing: #d8dfdc;
   --ink: #342821;
   --muted: #59463d;
   --line: #e6ddd4;
@@ -85,9 +88,10 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .swatch, .chart_key span { display: inline-block; width: 13px; height: 13px; border-radius: 3px; border: 1px solid #59463d66; }
 .tile_status, .chart_key { padding: 0 17px 11px; }
 #chart { padding: 0 13px; }
+#chart line { vector-effect: non-scaling-stroke; stroke-width: 1px; }
 #chart svg { width: 100%; height: 150px; display: block; }
-.chart_key span { background: #e1ddd9; vertical-align: text-bottom; }
-.chart_labels { display: flex; justify-content: space-between; padding: 3px 0 7px; color: var(--muted); font-size: .75rem; }
+.chart_key span { background: var(--chart-missing); vertical-align: text-bottom; }
+.chart_labels { display: flex; justify-content: space-between; padding: 3px 0 7px; color: var(--muted); font-size: .8125rem; }
 .chart_labels span:nth-child(2) { text-align: center; }
 .map_controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; padding: 0 17px 13px; }
 .map_controls fieldset { display: flex; flex: 1 1 460px; flex-wrap: wrap; }
@@ -109,14 +113,14 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .regional_header label { flex: 0 1 164px; }
 .region_chart { padding: 0 13px; }
 .region_chart svg { width: 100%; height: auto; display: block; }
-.chart_key .peak_key { background: #9d4214; border: 0; border-radius: 50%; width: 9px; height: 9px; vertical-align: baseline; }
+.chart_key .peak_key { background: var(--chart-secondary); border: 0; border-radius: 50%; width: 9px; height: 9px; vertical-align: baseline; }
 .weekday_section { margin: 2px 17px 0; padding-block: 13px; border-top: 1px solid var(--line); }
 .weekday_section h3 { margin: 0 0 10px; font-size: .93rem; }
 .weekday_chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0 0 9px; padding: 0; }
-.weekday_chart li { display: grid; grid-template-rows: 2.6em auto 78px auto; gap: 4px; text-align: center; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.weekday_chart li { display: grid; grid-template-rows: 2.6em auto 78px auto; gap: 4px; text-align: center; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .weekday_chart li > :first-child { align-self: end; line-height: 1.15; }
 .weekday_track { display: flex; justify-content: center; align-items: flex-end; border-bottom: 1px solid #a38d80; }
-.weekday_bar { width: min(56%, 32px); height: var(--bar-height); min-height: 1px; border-radius: 3px 3px 0 0; background: var(--bar-color); }
+.weekday_bar { width: min(56%, 32px); height: var(--bar-height); min-height: 1px; border-radius: 3px 3px 0 0; background: var(--chart-primary); }
 .weekday_count { color: var(--muted); }
 .profile_body { padding: 0 17px 14px; }
 .profile_body h3, .filtered_region h3 { margin: 14px 0 8px; font-size: .93rem; }
@@ -136,11 +140,10 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .profile_day_hit { cursor: crosshair; }
 .profile_key { display: flex; flex-wrap: wrap; gap: 7px 18px; margin: 3px 0 13px; }
 .profile_key span::before { display: inline-block; content: ""; width: 16px; margin-right: 5px; vertical-align: middle; }
-#profile_content { --actual-color: #17658a; --median-color: #b44b23; }
-.actual_key::before { border-top: 2px solid var(--actual-color); }
-.median_key::before { border-top: 2px dashed var(--median-color); }
-.missing_key::before { height: 12px; background: #d8dfdc; }
-.zero_key::before { width: 8px !important; height: 8px; border: 2px solid var(--actual-color); border-radius: 50%; }
+.actual_key::before { border-top: 2px solid var(--chart-primary); }
+.median_key::before { border-top: 2px dashed var(--chart-secondary); }
+.missing_key::before { height: 12px; background: var(--chart-missing); }
+.zero_key::before { width: 8px !important; height: 8px; border: 2px solid var(--chart-primary); border-radius: 50%; }
 .profile_day_controls { border-top: 1px solid var(--line); padding-top: 12px; }
 .profile_day_controls label { flex-basis: 160px; }
 .profile_day_controls [data-state="missing"] { color: #635544; }
@@ -158,12 +161,12 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .pair_metrics[data-measure="raw"] .pair_metric_raw, .pair_metrics[data-measure="adjusted"] .pair_metric_adjusted { border-color: var(--accent); background: #f9ebe3; }
 #correlation_filter_hint { border-left: 3px solid var(--accent); padding-left: 10px; }
 .pair_key { display: flex; gap: 16px; padding: 0 17px 11px; }
-:is(#pair_chart, #profile_series) text { font-size: var(--axis-size, 8px); }
-:is(#pair_chart, #profile_series) circle { r: var(--dot-radius, 1.5px); }
-#profile_series circle.selected_day { r: calc(1.6 * var(--dot-radius, 1.5px)); }
-:is(#pair_chart, #profile_series) :is(path, line, circle) { vector-effect: non-scaling-stroke; }
-:is(#pair_chart, #profile_series) path { stroke-width: 1.75px; }
-:is(#pair_chart, #profile_series) line { stroke-width: 1px; }
+:is(.region_chart, .profile_series) text { font-size: var(--axis-size, 8px); }
+:is(.region_chart, .profile_series) circle { r: var(--dot-radius, 1.5px); }
+#region_chart circle.chart_peak, #profile_series circle.selected_day { r: calc(1.6 * var(--dot-radius, 1.5px)); }
+:is(.region_chart, .profile_series) :is(path, line, circle) { vector-effect: non-scaling-stroke; }
+:is(.region_chart, .profile_series) path { stroke-width: 1.75px; }
+:is(.region_chart, .profile_series) line { stroke-width: 1px; }
 .pair_key span::before { content: ""; display: inline-block; width: 26px; border-top: 2px var(--series-line) var(--series-color); margin-right: 6px; vertical-align: middle; }
 .page_footer { padding-bottom: 18px; color: var(--muted); font-size: .78rem; }
 .leaflet-container .leaflet-control-attribution { color: #342821; background: #fffffff2; }

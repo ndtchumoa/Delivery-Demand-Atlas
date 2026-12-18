@@ -80,7 +80,7 @@ function drawChart(series) {
     const height = missing ? 97 : orders * 97 / max;
     const bar = svgElement("rect", {
       x: index * step, y: baseline - Math.max(1, height), width: step * .87,
-      height: Math.max(1, height), fill: missing ? "#e1ddd9" : "#b05a3c",
+      height: Math.max(1, height), fill: missing ? "var(--chart-missing)" : "var(--chart-primary)",
     });
     const title = svgElement("title", {});
     title.textContent = formatDay(day) + " · " +

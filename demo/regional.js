@@ -117,7 +117,7 @@ function weekdaySummary(series, region) {
   }));
 }
 
-function drawWeekdayChart(container, weekdays, color) {
+function drawWeekdayChart(container, weekdays) {
   const max = Math.max(1, ...weekdays.map(({ mean }) => mean ?? 0));
   container.replaceChildren();
   for (const { label, days, mean } of weekdays) {
@@ -133,7 +133,6 @@ function drawWeekdayChart(container, weekdays, color) {
       const bar = document.createElement("span");
       bar.className = "weekday_bar";
       bar.style.setProperty("--bar-height", (mean / max * 100) + "%");
-      bar.style.setProperty("--bar-color", color);
       track.append(bar);
     }
     const count = document.createElement("span");
@@ -159,7 +158,7 @@ function selectCorrelationColor(r) {
 }
 
 // The pair chart encodes reference and comparison roles independently of map colors.
-const pairStyles = [{ color: "#17658a" }, { color: "#b44b23", dash: "7 3" }];
+const seriesStyles = [{ color: "var(--chart-primary)" }, { color: "var(--chart-secondary)", dash: "7 3" }];
 
 function drawRegionalChart(container, series, regions, styles, adjusted, peaks = []) {
   container.replaceChildren();
@@ -210,7 +209,8 @@ function drawRegionalChart(container, series, regions, styles, adjusted, peaks =
       if (!preceding || peakSet.has(day)) {
         const point = svgElement("circle", {
           cx: px, cy: py, r: peakSet.has(day) ? 4 : 2,
-          fill: peakSet.has(day) ? "#9d4214" : color,
+          class: peakSet.has(day) ? "chart_peak" : "series_start",
+          fill: peakSet.has(day) ? seriesStyles[1].color : color,
         });
         const tip = svgElement("title", {});
         tip.textContent = formatDay(day) + " · Vùng " + id + " · " + number.format(value) + " đơn";
@@ -237,6 +237,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
       target.style.setProperty("--dot-radius", 2.5 * scale + "px");
     }
   });
+  chartObserver.observe(el("region_chart"));
   chartObserver.observe(el("pair_chart"));
   chartObserver.observe(el("profile_series"));
   const indexed = indexRegions(features, demand);
@@ -252,7 +253,8 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     reference.add(new Option("Vùng " + id, id));
     chartRegion.add(new Option("Vùng " + id, id));
   }
-  const profile = configureRegionProfile(profileData, regions, chartRegion);
+  // Older cached profile renderers still read the fourth argument before drawing.
+  const profile = configureRegionProfile(profileData, regions, chartRegion, styles);
   let correlationModel = null;
   try {
     correlationModel = indexCorrelationData(correlationData, regions);
@@ -326,7 +328,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     const region = chartRegion.value;
     const series = result ? regionalSeries(demand, result.days, [region], controls.aoi.value) : [];
     const peaks = peakDays(series, region);
-    const visible = drawRegionalChart(el("region_chart"), series, [region], styles, false, peaks);
+    const visible = drawRegionalChart(el("region_chart"), series, [region], new Map([[region, seriesStyles[0]]]), false, peaks);
     let note = result ? "Khoảng ngày này thiếu quan sát." : "Chọn khoảng ngày hợp lệ để xem biểu đồ.";
     if (visible) {
       note = "Vùng " + region + " · " + formatDay(result.days[0]) + "–" + formatDay(result.days.at(-1))
@@ -342,7 +344,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     el("region_chart_status").textContent = note;
     el("region_chart_key").hidden = !visible;
     el("weekday_section").hidden = !result;
-    if (result) drawWeekdayChart(el("weekday_chart"), weekdaySummary(series, region), styles.get(region).color);
+    if (result) drawWeekdayChart(el("weekday_chart"), weekdaySummary(series, region));
   }
 
   function renderCorrelation() {
@@ -427,7 +429,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     }
 
     const series = pair ? correlationPairSeries(correlationModel, period.value, active, pairRegion, measure) : [];
-    const pairKeys = new Map([[active, pairStyles[0]], [pairRegion, pairStyles[1]]]);
+    const pairKeys = new Map([[active, seriesStyles[0]], [pairRegion, seriesStyles[1]]]);
     const pairVisible = pair && drawRegionalChart(el("pair_chart"), series,
       [active, pairRegion], pairKeys, measure === "adjusted");
     if (!pair) el("pair_chart").replaceChildren();

@@ -76,7 +76,7 @@ function drawProfileWeekdays(profile) {
 }
 
 function drawProfileSeries(profile, selectedDay, onSelect) {
-  const color = "var(--actual-color)";
+  const color = "var(--chart-primary)";
   const container = el("profile_series");
   container.replaceChildren();
   const rows = profile.daily;
@@ -100,9 +100,9 @@ function drawProfileSeries(profile, selectedDay, onSelect) {
   }
   rows.forEach((row, i) => {
     if (!row.city_observed) svg.append(svgElement("rect", { x: left + i * step, y: top,
-      width: step, height: bottom - top, fill: "#d8dfdc" }));
+      width: step, height: bottom - top, fill: "var(--chart-missing)" }));
   });
-  for (const [field, stroke, dash] of [["weekday_median", "var(--median-color)", "7 3"], ["demand", color, "none"]]) {
+  for (const [field, stroke, dash] of [["weekday_median", "var(--chart-secondary)", "7 3"], ["demand", color, "none"]]) {
     let path = "", preceding = false;
     rows.forEach((row, index) => {
       const value = row[field];
