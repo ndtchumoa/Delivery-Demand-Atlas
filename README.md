@@ -61,6 +61,7 @@ Python thực hiện xử lý và tính toán thống kê. Atlas đọc hồ sơ
 | **Heatmap mật độ** | Số đơn/km²/ngày quan sát, làm mượt Gaussian (σ = 0,75 km, bán kính 2,25 km), cùng thang màu khi đổi bộ lọc. |
 | **Hồ sơ vùng và thống kê theo thứ** | Chọn vùng và một trong hai kỳ nghiên cứu; tra cứu 7 thứ với trung bình, trung vị, [Q1; Q3], IQR và số ngày quan sát/gán 0. Biểu đồ thực tế và trung vị cùng thứ, tra cứu số đơn và độ lệch theo ngày; phân biệt ngày thiếu với ngày gán 0. Giữ thêm biểu đồ số đơn, đỉnh theo vùng và trung bình theo thứ theo bộ lọc bản đồ. |
 | **Tương quan giữa các vùng** | Chọn vùng mốc, kỳ và Pearson trước/sau điều chỉnh; tô màu theo thang −1 đến +1, hiển thị số ngày ghép, hai hệ số, Δr và biểu đồ chuỗi ngày của cặp vùng. |
+| **Hành trình giao hàng** | Tra cứu các điểm giao theo ngày giao, mã người giao thay thế và khoảng giờ; hiển thị thứ tự, cạnh nối các điểm và phát hành trình. Đây là trực quan hóa thứ tự giao đã ghi nhận, không phải tuyến đường thực tế hoặc tối ưu lộ trình. |
 
 Trong chế độ tương quan, hai kỳ nghiên cứu được cố định và dùng tất cả đơn ghi nhận, mọi loại AOI. Bộ lọc số đơn tạm vô hiệu hóa để tránh nhầm phạm vi. Đường bao vùng quan sát giữ cố định theo toàn kỳ; ô có đơn thuộc nhiều vùng được đánh dấu riêng, không coi là ranh giới hành chính.
 
@@ -120,15 +121,17 @@ python -m src.spatial_aggregation
 python -m src.map_data
 python -m src.atlas_correlation_data
 python -m src.atlas_region_profile_data
+python -m src.atlas_routes
 ```
 
 Cài thêm `matplotlib` và `jupyter` nếu muốn chạy notebook.
+Lệnh xuất hành trình tạo mã người giao thay thế ngẫu nhiên; mã thay đổi khi tái xuất, còn các điểm giao và thứ tự được giữ theo dữ liệu nguồn.
 
 ### 4. Kiểm thử
 
 ```bash
 python -m unittest discover -s tests -v
-node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js
+node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js tests/test_atlas_routes.js
 ```
 
 ## Kết quả phân tích
@@ -163,6 +166,7 @@ Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh
 | [daily_cell_demand.json](demo/data/daily_cell_demand.json) | Lịch quan sát và số đơn theo ngày, ô H3, vùng và AOI |
 | [regional_correlations.json](demo/data/regional_correlations.json) | Hai kỳ Pearson, kết quả theo cặp vùng và chuỗi số đơn/độ lệch, xuất trực tiếp từ CSV phân tích |
 | [regional_profiles.json](demo/data/regional_profiles.json) | 56 nhóm vùng–thứ và 1.072 dòng vùng–ngày theo hai kỳ, gồm trung vị, độ lệch cùng thứ và cờ quan sát/gán 0, xuất trực tiếp từ CSV phân tích |
+| [delivery_routes.json](demo/data/delivery_routes.json) | Điểm giao theo ngày giao, thời gian và mã người giao thay thế; phục vụ tra cứu thứ tự giao, độc lập với phân tích số đơn tiếp nhận |
 
 ## Tài liệu dự án
 
@@ -170,11 +174,12 @@ Trên cả sáu cặp vùng trong hai kỳ, mức thay đổi do điều chỉnh
 | --- | --- |
 | [Đề cương Đồ án I](docs/project_proposal.md) | Câu hỏi nghiên cứu, phương pháp, phạm vi và tiêu chí kiểm tra |
 | [Kế hoạch triển khai](docs/implementation_plan.md) | Tiến độ theo 6 buổi và checklist nghiệm thu |
+| [Biên bản nghiệm thu](docs/acceptance_report.md) | Kết quả tái tạo, kiểm thử tự động, notebook, kiểm tra bản đồ và việc còn lại |
 | [Notebook 01](notebooks/01_regional_time_series.ipynb) | Thống kê theo vùng và thứ, Pearson trước/sau điều chỉnh |
 | [Notebook 02](notebooks/02_spatial_coverage.ipynb) | Độ phủ tọa độ, so sánh độ phân giải H3 |
 | [CSV nguồn Jilin](data/raw/delivery_jl.csv) | Dữ liệu cấp đơn của tập con Jilin |
 
-Tiến độ báo cáo: Buổi 4 và Buổi 5 đã hoàn thành, báo cáo sáu chương và ba phụ lục đã được duyệt. Bản LaTeX duy nhất `reports/main.tex` và PDF `reports/main.pdf` (36 trang, 23 bảng, 10 hình) được lưu cục bộ, chưa đưa lên Git; đã đối chiếu dữ liệu vùng–thứ, Pearson và ví dụ tính toán trên đủ 22 ngày vùng 53 và 98 ngày ghép cặp 31–165. Năm khung ảnh giao diện sẽ được cập nhật sau khi chốt UI/UX. Tiếp theo: nghiệm thu toàn hệ thống và chuẩn bị bản nộp (Buổi 6).
+Tiến độ báo cáo: Buổi 4 và Buổi 5 đã hoàn thành. Báo cáo sáu chương và ba phụ lục đã bổ sung nhận xét giảng viên, trích dẫn, công cụ trực quan hóa và ảnh giao diện Hình 4.2–4.6. Bản LaTeX duy nhất `reports/main.tex` và PDF `reports/main.pdf` (40 trang, 23 bảng, 10 hình) được lưu cục bộ, không đưa lên Git. Buổi 6 đã tái tạo khớp 7 CSV và 4 JSON/GeoJSON trên phiên bản `3a50c04`, chạy thành công cả hai notebook; sau khi chốt UI/UX, kiểm thử hồi quy tự động đạt 40/40 (25 Python, 15 JavaScript) và PDF tái biên dịch thành công. Chi tiết phạm vi kiểm tra và các bước còn lại tại biên bản nghiệm thu.
 
 ## Nguồn dữ liệu và bản đồ
 
