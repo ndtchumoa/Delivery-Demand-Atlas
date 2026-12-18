@@ -158,6 +158,9 @@ function selectCorrelationColor(r) {
   return correlationColors[4];
 }
 
+// The pair chart encodes reference and comparison roles independently of map colors.
+const pairStyles = [{ color: "#17658a" }, { color: "#b44b23", dash: "7 3" }];
+
 function drawRegionalChart(container, series, regions, styles, adjusted, peaks = []) {
   container.replaceChildren();
   const data = series.flatMap(({ values }) => regions.map(id => values.get(id)))
@@ -218,6 +221,7 @@ function drawRegionalChart(container, series, regions, styles, adjusted, peaks =
     });
     lines.append(svgElement("path", {
       d: path, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round",
+      "stroke-dasharray": regions.length === 2 && styles.get(id).dash || "none",
     }));
   }
   container.append(svg);
@@ -225,6 +229,13 @@ function drawRegionalChart(container, series, regions, styles, adjusted, peaks =
 }
 
 function configureRegions(map, features, demand, calendar, controls, update, correlationData, profileData) {
+  // Convert CSS pixels to the 600-unit SVG coordinate system as the chart resizes.
+  const pairChart = el("pair_chart");
+  new ResizeObserver(([entry]) => {
+    const scale = 600 / Math.max(720, entry.contentRect.width);
+    pairChart.style.setProperty("--axis-size", 13 * scale + "px");
+    pairChart.style.setProperty("--dot-radius", 2.5 * scale + "px");
+  }).observe(pairChart);
   const indexed = indexRegions(features, demand);
   const { regions, shared, exclusive, boundaries, counts } = indexed;
   const styles = new Map(regions.map((id, index) => [id, regionalStyles[index % regionalStyles.length]]));
@@ -413,17 +424,19 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     }
 
     const series = pair ? correlationPairSeries(correlationModel, period.value, active, pairRegion, measure) : [];
+    const pairKeys = new Map([[active, pairStyles[0]], [pairRegion, pairStyles[1]]]);
     const pairVisible = pair && drawRegionalChart(el("pair_chart"), series,
-      [active, pairRegion], styles, measure === "adjusted");
+      [active, pairRegion], pairKeys, measure === "adjusted");
     if (!pair) el("pair_chart").replaceChildren();
     const key = el("pair_chart_key");
     key.replaceChildren();
     key.hidden = !pairVisible;
     el("pair_chart_note").hidden = !pairVisible;
     if (pairVisible) {
-      for (const id of [active, pairRegion]) {
+      for (const [id, style] of pairKeys) {
         const item = document.createElement("span");
-        item.style.setProperty("--series-color", styles.get(id).color);
+        item.style.setProperty("--series-color", style.color);
+        item.style.setProperty("--series-line", style.dash ? "dashed" : "solid");
         item.textContent = "Vùng " + id;
         key.append(item);
       }

@@ -157,7 +157,12 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 .pair_metrics[data-measure="raw"] .pair_metric_raw, .pair_metrics[data-measure="adjusted"] .pair_metric_adjusted { border-color: var(--accent); background: #f9ebe3; }
 #correlation_filter_hint { border-left: 3px solid var(--accent); padding-left: 10px; }
 .pair_key { display: flex; gap: 16px; padding: 0 17px 11px; }
-.pair_key span::before { content: ""; display: inline-block; width: 15px; border-top: 3px solid var(--series-color); margin-right: 5px; vertical-align: middle; }
+#pair_chart text { font-size: var(--axis-size, 8px); }
+#pair_chart circle { r: var(--dot-radius, 1.5px); }
+#pair_chart path, #pair_chart line { vector-effect: non-scaling-stroke; }
+#pair_chart path { stroke-width: 1.75px; }
+#pair_chart line { stroke-width: 1px; }
+.pair_key span::before { content: ""; display: inline-block; width: 26px; border-top: 2px var(--series-line) var(--series-color); margin-right: 6px; vertical-align: middle; }
 .page_footer { padding-bottom: 18px; color: var(--muted); font-size: .78rem; }
 .leaflet-container .leaflet-control-attribution { color: #342821; background: #fffffff2; }
 .leaflet-container .leaflet-control-attribution a { color: #803d2e; }
