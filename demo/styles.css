@@ -175,18 +175,13 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 #cell_detail .card_header > div { flex: 1 1 260px; overflow-wrap: anywhere; }
 #toggle_filters { margin-bottom: 10px; width: 100%; }
 .filtered_region summary { cursor: pointer; padding-block: 16px; font-weight: 600; }
-#pair_series h3 { margin: 16px; font-size: 1rem; }
 .profile_series, .region_chart { overflow-x: auto; }
 .profile_series svg, .region_chart svg { min-width: 720px; }
 .skip_map { position: absolute; left: -9999px; }
 .skip_map:focus { position: relative; left: 12px; display: inline-block; padding: 12px; }
 #map path[data-cell-id]:focus-visible { stroke: #342821; stroke-width: 4; }
-@media (min-width: 1080px) {
-  [data-view="correlation"] .content { grid-template-columns: minmax(0, 1fr) 350px; }
-  #pair_series { grid-column: 1 / -1; }
-  #pair_metrics { grid-template-columns: 1fr; }
-  .pair_buttons button { width: 100%; text-align: left; }
-}
+[data-view="correlation"] .content { grid-template-columns: minmax(0, 1fr); }
+.pair_buttons button { flex: 1 1 280px; text-align: left; }
 @media (max-width: 900px) {
   .wrap { width: calc(100% - 24px); }
   .masthead { padding-block: 20px 23px; }

@@ -341,7 +341,6 @@ function initialize(geometry, demand, correlationData, profileData) {
       for (const item of views) item.setAttribute("aria-pressed", String(item === button));
       el("region_detail").hidden = view !== "profile";
       el("cell_detail").hidden = view !== "map";
-      el("pair_series").hidden = view !== "correlation";
       if (view !== "profile") map.invalidateSize({ animate: false });
       update();
     });
