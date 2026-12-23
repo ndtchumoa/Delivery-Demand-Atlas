@@ -18,6 +18,8 @@ Chọn **thang cố định** khi so sánh các ngày hoặc vùng khác nhau. V
 
 ## Đọc biểu đồ theo vùng
 
+Mở **Hồ sơ vùng**, chọn vùng **53**, khoảng **12/05–28/10** rồi chọn ngày **08/08** trên biểu đồ. Hôm đó là thứ Hai, vùng 53 ghi nhận **94 đơn**. Trung vị của các ngày thứ Hai trong cùng khoảng thời gian là **74 đơn**, nên biểu đồ hiển thị mức chênh lệch **+20 đơn**.
+
 Bản đồ số đơn thay đổi theo khoảng ngày, vùng và loại địa điểm (AOI). Đường bao vùng thể hiện phạm vi quan sát trong mẫu. Một ô H3 có thể chứa đơn của nhiều vùng.
 
 Hồ sơ vùng và bảng tương quan dùng tất cả loại địa điểm trong hai khoảng nghiên cứu cố định. Khi xem một cặp vùng, hãy kiểm tra số ngày ghép trước khi so sánh hai hệ số Pearson.

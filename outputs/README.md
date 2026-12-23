@@ -14,7 +14,7 @@ Cột `period` có hai giá trị. `full` ứng với khoảng 12/05–28/10 và
 | [regional_daily_deviations.csv](analysis/regional_daily_deviations.csv) | Số đơn trong ngày, trung vị cùng thứ và chênh lệch giữa hai giá trị |
 | [regional_weekday_correlations.csv](analysis/regional_weekday_correlations.csv) | Số ngày ghép và hệ số Pearson của một cặp vùng trước và sau điều chỉnh |
 
-Để kiểm tra ví dụ ngày 08/08 trên trang chính, mở `regional_daily_deviations.csv` và lọc `region_id=53`, `ds_date=2022-08-08`, `period=full`. Lấy `demand` trừ `weekday_median` sẽ được `deviation` bằng 94 − 74 = 20 đơn.
+Để đối chiếu [ví dụ ngày 08/08 trong Hồ sơ vùng](../demo/README.md#đọc-biểu-đồ-theo-vùng), mở `regional_daily_deviations.csv` và lọc `region_id=53`, `ds_date=2022-08-08`, `period=full`. Lấy `demand` trừ `weekday_median` sẽ được `deviation` bằng 94 − 74 = 20 đơn.
 
 ## Độ phủ không gian
 

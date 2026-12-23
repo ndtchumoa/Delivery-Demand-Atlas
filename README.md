@@ -4,9 +4,7 @@
 
 [Mở bản đồ](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Đọc báo cáo](reports/main.pdf) · [Xem notebook](notebooks/README.md) · [Chạy trên máy](#chạy-trên-máy)
 
-Thứ Hai, ngày 08/08, vùng 53 ghi nhận **94 đơn**, nhiều hơn **20 đơn** so với trung vị các ngày thứ Hai ở vùng này.
-
-Atlas cho phép tra cứu số đơn theo ngày, xem các điểm giao tập trung ở đâu và so sánh biến động giữa bốn vùng tại Jilin. Để xem lại ví dụ trên, mở **Hồ sơ vùng**, chọn vùng **53**, khoảng **12/05–28/10** và ngày **08/08**.
+Delivery Demand Atlas là bản đồ tương tác về hoạt động giao hàng tại thành phố Jilin, Trung Quốc. Từ **31.415 đơn hàng** trong bộ dữ liệu LaDe-D, bạn có thể xem các điểm giao tập trung ở đâu, theo dõi số đơn từng ngày và so sánh biến động giữa bốn vùng giao hàng.
 
 [![Bản đồ số đơn giao hàng theo ô H3 tại Jilin](reports/figures/atlas_h3.png)](https://ndtchumoa.github.io/Delivery-Demand-Atlas/)
 
@@ -24,7 +22,7 @@ Atlas cho phép tra cứu số đơn theo ngày, xem các điểm giao tập tru
 
 ## Kết quả phân tích
 
-Đồ án sử dụng **31.415 đơn** trong tập dữ liệu LaDe-D tại Jilin, Trung Quốc. Các điểm giao thuộc 293 ô H3 ở độ phân giải 8. Mỗi đơn được tính vào ngày người giao tiếp nhận đơn.
+Các điểm giao nằm trong 293 ô H3 ở độ phân giải 8. Mỗi đơn được tính vào ngày người giao tiếp nhận đơn.
 
 Từ 12/05 đến 28/10, có 163 ngày ghi nhận đơn ở ít nhất một vùng. Vùng 53 có trung vị cao nhất với 75 đơn/ngày. Số đơn ở vùng này cũng dao động nhiều nhất, với khoảng tứ phân vị rộng 85 đơn.
 
@@ -80,6 +78,6 @@ Mở [http://127.0.0.1:8000](http://127.0.0.1:8000) trong trình duyệt. Nhấn
 
 Đồ án sử dụng phần dữ liệu Jilin trong [LaDe-D của Wu và cộng sự](https://huggingface.co/datasets/Cainiao-AI/LaDe-D) cho mục đích nghiên cứu phi thương mại. Nhóm tác giả đã làm nhiễu tọa độ. Bản đồ công khai các điểm giao và dùng mã thay thế cho người giao khi minh họa hành trình.
 
-[Phụ lục C.6 của bài báo LaDe](https://arxiv.org/html/2306.10675v3) nêu giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Trang LaDe-D trên Hugging Face ghi [Apache 2.0](demo/LaDe-LICENSE.txt). Nếu dự định phân phối lại dữ liệu hoặc dùng cho mục đích thương mại, bạn nên xác nhận điều khoản áp dụng với nhóm tác giả.
+[Phụ lục C.6 của bài báo LaDe](https://arxiv.org/html/2306.10675v3) ghi giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), còn trang LaDe-D trên Hugging Face ghi [Apache 2.0](demo/LaDe-LICENSE.txt).
 
 Atlas dùng [H3](https://h3geo.org/) để chia ô và [Leaflet](https://leafletjs.com/) để hiển thị bản đồ. Bản đồ nền © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
