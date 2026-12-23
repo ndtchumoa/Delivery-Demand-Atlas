@@ -1,5 +1,11 @@
 # Delivery Demand Atlas
 
+[**Live Demo · Mở bản đồ tương tác**](https://ndtchumoa.github.io/Delivery-Demand-Atlas/)
+
+Bản trực tuyến phục vụ nghiên cứu phi thương mại. GitHub Pages tự cập nhật từ `main` và công khai cả dữ liệu điểm giao và hành trình minh họa. Tác giả LaDe đã làm nhiễu tọa độ. Đồ án lọc dữ liệu Jilin, tổng hợp theo ngày và ô H3, thay mã người giao khi dựng hành trình.
+
+Nguồn dữ liệu của Wu và cộng sự có hai thông tin giấy phép khác nhau. [Bài báo gốc, mục C.6](https://arxiv.org/html/2306.10675v3) ghi [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), còn [LaDe-D trên Hugging Face](https://huggingface.co/datasets/Cainiao-AI/LaDe-D) ghi [Apache 2.0](demo/LaDe-LICENSE.txt).
+
 **Trực quan hóa và phân tích biến động số đơn giao hàng tại Jilin**
 
 [Đề cương đồ án](docs/project_proposal.md) · [Kế hoạch triển khai](docs/implementation_plan.md) · [Notebook phân tích](notebooks/01_regional_time_series.ipynb)
