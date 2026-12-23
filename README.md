@@ -1,6 +1,6 @@
 # Delivery Demand Atlas
 
-**Phân tích và trực quan hóa số đơn giao hàng tại Jilin · Đồ án I (MI3380)**
+**Trực quan hóa số đơn giao hàng tại Jilin trên lưới H3 và phân tích biến động theo thời gian**
 
 [Mở bản đồ](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Đọc báo cáo](reports/main.pdf) · [Xem notebook](notebooks/README.md) · [Chạy trên máy](#chạy-trên-máy)
 
