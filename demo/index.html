@@ -14,6 +14,8 @@
   <script defer src="./region_profile.js?v=charts-3"></script>
   <script defer src="./regional.js?v=charts-3"></script>
   <script defer src="./density.js"></script>
+  <script defer src="./surface.js?v=vector-2"></script>
+  <script defer src="./kde.js"></script>
   <script defer src="./routes.js"></script>
   <script defer src="./app.js?v=charts-3"></script>
 </head>
@@ -89,13 +91,39 @@
         <div class="map_controls">
           <label id="layer_choice">Lớp bản đồ<select id="map_mode" disabled>
             <option value="demand">Số đơn theo ô</option>
-            <option value="heatmap">Mật độ làm mượt</option>
+            <option value="density">Mật độ giao hàng</option>
             <option value="route">Hành trình giao hàng</option>
             <option value="correlation" hidden>Tương quan giữa các vùng</option>
+          </select></label>
+          <label id="method_label" hidden>Phương pháp<select id="method">
+            <option value="kde">KDE · Điểm giao</option>
+            <option value="idw">IDW · Tâm ô H3</option>
+            <option value="compare">So sánh KDE và IDW</option>
+            <option value="heatmap">H3 · Gaussian</option>
           </select></label>
           <label id="outline_control" class="check_control">
             <input id="show_regions" type="checkbox" disabled> Ranh giới vùng quan sát
           </label>
+          <fieldset id="surface_controls" hidden>
+            <legend>Thiết lập mật độ liên tục</legend>
+            <label id="band_label">Độ rộng KDE (m)<select id="band">
+              <option>250</option><option>500</option><option selected>750</option><option>1000</option><option>1500</option>
+            </select></label>
+            <label>Thang màu<select id="scale_mode"><option value="fixed">Cố định</option><option value="adaptive">Thích ứng</option></select></label>
+            <label>Bảng màu<select id="palette"><option>YlOrRd</option><option>Inferno</option></select></label>
+            <label><span>Độ phủ màu <output id="opacity_value">80%</output></span><input id="opacity" type="range" min="0" max="100" value="80"></label>
+            <label class="check_control"><input type="checkbox" id="grid_lines">Lưới H3</label>
+            <label class="check_control"><input type="checkbox" id="zero_cells">Viền đứt ô 0 đơn</label>
+            <label class="check_control"><input type="checkbox" id="contours">Đường đồng mức</label>
+          </fieldset>
+          <div id="surface_info" hidden aria-live="polite">
+            <div class="scale_row"><strong id="scale_name"></strong><div id="color_ramp"></div><span>đơn/km²/ngày quan sát</span></div>
+            <p id="scale_note"></p>
+            <p id="sample_note"></p>
+            <label id="split_label" hidden>KDE trái<input type="range" id="split" min="5" max="95" value="50" aria-label="Vị trí chia bản đồ">IDW phải</label>
+            <button id="focus_density" type="button" disabled>Phóng tới cụm đơn</button>
+            <div id="kde_status" role="status"></div>
+          </div>
           <fieldset id="correlation_controls" hidden>
             <legend class="hint">Theo kỳ nghiên cứu · Mọi AOI · Năm 2022 là quy ước lịch</legend>
             <label>Vùng mốc<select id="reference_region"></select></label>

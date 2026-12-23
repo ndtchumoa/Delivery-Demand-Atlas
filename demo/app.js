@@ -127,6 +127,9 @@ function initialize(geometry, demand, correlationData, profileData) {
   el("fit_map").addEventListener("click", fitMap);
   el("fit_map").disabled = false;
 
+  const surface = configureSurface(map,features,demand);
+  const isSurface = () => mode.value === "density" && !regional.modeIsHeatmap();
+  let covered = new Set();
   const visible = L.geoJSON().addTo(map);
   let selectedCell = null;
   const form = el("filters");
@@ -188,12 +191,14 @@ function initialize(geometry, demand, correlationData, profileData) {
 
   function styleCell(cell, value, heatmap) {
     const active = selectedCell === cell;
+    const zero = isSurface() && !value && el("zero_cells").checked;
     const bin = (heatmap ? densityBins : bins).find(entry => value <= entry.max);
     return {
       color: active ? "#172f40" : "#59463d",
-      weight: active ? 3 : heatmap && value ? 0 : 1,
+      dashArray: zero && !active ? "3 3" : null,
+      weight: active ? 3 : zero ? 1.5 : isSurface() ? Number(el("grid_lines").checked) : heatmap && value ? 0 : 1,
       fillColor: bin.color,
-      fillOpacity: value ? (heatmap ? .9 : .82) : 0,
+      fillOpacity: isSurface() ? 0 : value ? (heatmap ? .9 : .82) : 0,
       opacity: 1,
     };
   }
@@ -226,8 +231,8 @@ function initialize(geometry, demand, correlationData, profileData) {
     if (regional.modeIsCorrelation()) return;
     const heatmap = regional.modeIsHeatmap();
     const values = heatmap ? smoothDensity(footprints, result) : result?.cells;
-    const ids = new Set(values?.keys() || []);
-    if (regional.showsBoundaries()) for (const cell of regional.shared) ids.add(cell.id);
+    const ids = isSurface() ? new Set(covered) : new Set(values?.keys() || []);
+    if (!isSurface() && regional.showsBoundaries()) for (const cell of regional.shared) ids.add(cell.id);
     if (selectedCell && result?.observed) ids.add(selectedCell);
     const cells = [...ids].sort();
     if (!ids.has(focusCell)) focusCell = cells[0];
@@ -247,7 +252,8 @@ function initialize(geometry, demand, correlationData, profileData) {
         + (regional.showsBoundaries() && regional.sharedDescription(id) ? " · Ô dùng chung" : "");
       const tip = document.createElement("span");
       tip.textContent = label;
-      layer.bindTooltip(tip).on("click", () => updateSelection(id));
+      if (!isSurface()) layer.bindTooltip(tip);
+      layer.on("click", () => updateSelection(id));
       const path = layer.getElement();
       path.setAttribute("data-cell-id", id);
       path.setAttribute("tabindex", id === focusCell ? "0" : "-1");
@@ -279,6 +285,8 @@ function initialize(geometry, demand, correlationData, profileData) {
     const correlation = regional.modeIsCorrelation();
     const route = mode.value === "route";
     routes.setActive(route);
+    surface.clear();
+    covered = new Set();
     el("cell_detail").hidden = dashboard.dataset.view !== "map" || route;
     el("filter_fields").disabled = correlation || route;
     el("demand_summary").hidden = correlation || route;
@@ -315,6 +323,13 @@ function initialize(geometry, demand, correlationData, profileData) {
     } else {
       status("ready", missing ? missingNote.trim() : "Tất cả ngày trong khoảng đều có dữ liệu.", false);
     }
+    if (isSurface() && dashboard.dataset.view === "map") {
+      if (result.observed) {
+        covered = coverage(demand,region.value);
+        if (!covered.has(selectedCell)) selectedCell = null;
+      }
+      surface.render(result,region.value,aoi.value,covered);
+    }
     renderCells(result);
     updateDetail(result);
     regional.render(result);
@@ -322,6 +337,8 @@ function initialize(geometry, demand, correlationData, profileData) {
 
   const dashboard = el("dashboard");
   const mode = el("map_mode");
+  for (const id of ["method","band","scale_mode","palette","grid_lines","zero_cells","contours"])
+    el(id).addEventListener("change",update);
   const routes = configureRoutes(map);
   const views = document.querySelectorAll(".views button");
   let demandMode = mode.value;

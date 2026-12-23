@@ -274,7 +274,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
   }
 
   function modeIsHeatmap() {
-    return mode.value === "heatmap";
+    return mode.value === "density" && el("method").value === "heatmap";
   }
 
   function showsBoundaries() {
@@ -458,14 +458,25 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     const heatmap = modeIsHeatmap();
     const titles = {
       demand: "Phân bố số đơn",
-      heatmap: "Mật độ giao hàng",
+      density: "Mật độ giao hàng",
       route: "Hành trình giao hàng",
       correlation: "Tương quan giữa các vùng",
     };
     el("map_title").textContent = titles[mode.value];
     map.getContainer().setAttribute("aria-label", "Bản đồ · " + titles[mode.value]);
     el("map_subtitle").textContent = correlation ? "Pearson theo vùng mốc" : "Lưới H3 mức " + demand.h3_resolution;
-    el("demand_legend").hidden = correlation || heatmap || route;
+    const density = mode.value === "density";
+    el("method_label").hidden = !density;
+    el("surface_controls").hidden = el("surface_info").hidden = !density || heatmap;
+    if (density && !heatmap) {
+      const method = el("method").value;
+      el("band_label").hidden = method === "idw";
+      el("split_label").hidden = method !== "compare";
+      const kde = "Gaussian KDE · σ = " + el("band").value + " m";
+      const idw = "IDW · p = 2 · bán kính 2,25 km";
+      el("map_subtitle").textContent = method === "compare" ? kde + " / " + idw : method === "idw" ? idw : kde;
+    }
+    el("demand_legend").hidden = density || correlation || route;
     el("density_legend").hidden = !heatmap;
     el("outline_control").hidden = correlation || route;
     for (const id of ["correlation_controls", "correlation_legend", "pair_detail"]) el(id).hidden = !correlation;

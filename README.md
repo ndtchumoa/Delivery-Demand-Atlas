@@ -132,7 +132,8 @@ Lệnh xuất hành trình tạo mã người giao thay thế ngẫu nhiên; mã
 
 ```bash
 python -m unittest discover -s tests -v
-node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js tests/test_atlas_routes.js
+node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js tests/test_atlas_routes.js tests/test_atlas_kde.js
+node tests/density_experiment.js
 ```
 
 ### 5. Biên dịch báo cáo
@@ -153,6 +154,12 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 Kết quả là `reports/main.pdf` (tính từ thư mục gốc). Tệp trung gian biên dịch và các bản PDF kiểm tra cục bộ được loại khỏi Git bằng `.gitignore`.
+
+## Mật độ giao hàng
+
+Trong **Bản đồ → Lớp bản đồ → Mật độ giao hàng**, chọn KDE, IDW, H3 Gaussian hoặc so sánh hai lớp liên tục. Dùng **Phóng tới cụm đơn** và kéo thanh phân chia. Giữ thang cố định khi so các bộ lọc. Thang thích ứng dùng phân vị 98% của mật độ dương trên các lớp đang hiển thị.
+
+Chạy `python src/atlas_points.py` để tạo lại `demo/data/order_points.json` từ CSV gốc theo ngày tiếp nhận. Tệp chứa tọa độ đích, vùng và loại AOI. Chỉ dùng trong môi trường được phép truy cập dữ liệu điểm. Chạy `node tests/density_experiment.js` để tái lập kết quả so sánh KDE và IDW trong Chương 5 của [báo cáo](reports/main.pdf).
 
 ## Kết quả phân tích
 
