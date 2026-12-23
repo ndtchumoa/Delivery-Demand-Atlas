@@ -2,13 +2,15 @@
 
 **Trực quan hóa số đơn giao hàng tại Jilin trên lưới H3 và phân tích biến động theo thời gian**
 
-[Mở bản đồ](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Đọc báo cáo](reports/main.pdf) · [Xem notebook](notebooks/README.md) · [Chạy trên máy](#chạy-trên-máy)
+[Mở demo trực tuyến](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Kết quả](#kết-quả-phân-tích) · [Đọc báo cáo](reports/main.pdf) · [Xem notebook](notebooks/README.md) · [Chạy trên máy](#chạy-trên-máy)
 
-Delivery Demand Atlas là bản đồ tương tác về hoạt động giao hàng tại thành phố Jilin, Trung Quốc. Từ **31.415 đơn hàng** trong bộ dữ liệu LaDe-D, bạn có thể xem các điểm giao tập trung ở đâu, theo dõi số đơn từng ngày và so sánh biến động giữa bốn vùng giao hàng.
+Atlas dùng lưới H3 để lập bản đồ **31.415 đơn giao hàng** tại Jilin. Hệ số tương quan Pearson cho biết số đơn mỗi ngày ở bốn vùng biến động cùng nhau đến mức nào.
+
+Trong 163 ngày có dữ liệu, vùng 53 có trung vị cao nhất với **75 đơn/ngày**, so với **23 đơn/ngày** ở vùng 165.
 
 [![Bản đồ số đơn giao hàng theo ô H3 tại Jilin](reports/figures/atlas_h3.png)](https://ndtchumoa.github.io/Delivery-Demand-Atlas/)
 
-## Khám phá bản đồ
+## Chức năng
 
 | Chức năng | Cách sử dụng |
 | --- | --- |
