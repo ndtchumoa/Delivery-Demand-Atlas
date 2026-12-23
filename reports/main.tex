@@ -57,6 +57,7 @@
 \newcommand{\sinhvien}{Nguyễn Đức Thành}
 \newcommand{\mssv}{202419099}
 \newcommand{\giangvien}{TS. Nguyễn Trung Dũng}
+\newcommand{\englishTitle}{Visualization and Analysis of Variations in\\Delivery Order Volume in Jilin}
 \newcommand{\ngaybaocao}{Hà Nội, tháng 12 năm 2026}
 \newcommand{\vekhung}{%
   \begin{tikzpicture}[remember picture,overlay]
@@ -102,7 +103,9 @@
         \vspace{12pt}
         {\Large\bfseries Đề tài:\par}
         \vspace{6pt}
-        \parbox{0.94\textwidth}{\centering\LARGE\bfseries \tendetai}\par
+        \parbox{0.87\textwidth}{\centering\LARGE\bfseries \tendetai}\par
+        \vspace{4pt}
+        \parbox{0.82\textwidth}{\centering\large\bfseries (\englishTitle)}\par
         \vspace{18pt}
         \begin{tabular}{ll}
             \textbf{Giảng viên hướng dẫn:} & \giangvien \\
@@ -200,54 +203,49 @@ Em xin chân thành cảm ơn TS. Nguyễn Trung Dũng đã tận tình hướng
 
 \section{Bối cảnh}
 
-Giao hàng chặng cuối là giai đoạn đưa kiện hàng tới điểm nhận, trực tiếp gắn với quá trình phục vụ khách hàng và tổ chức công việc của người giao. Tại Việt Nam, báo cáo tổng kết năm 2024 của Bộ Thông tin và Truyền thông ước tính tổng sản lượng bưu gửi đạt 3,2 tỷ, tăng 32\% so với năm 2023; doanh thu dịch vụ bưu chính ước đạt 71\,140 tỷ đồng~\cite{vietnam2024}. Năm 2025, sản lượng bưu gửi đạt khoảng 4,1 tỷ, doanh thu dịch vụ bưu chính đạt khoảng 87\,000 tỷ đồng và hơn 90\% sản lượng là gói, kiện hàng hóa, theo số liệu do Vụ Bưu chính thuộc Bộ Khoa học và Công nghệ công bố tại hội nghị về dự thảo Luật Bưu chính (sửa đổi)~\cite{vietnam2025}. Quy mô và cơ cấu này cho thấy nhu cầu nghiên cứu phân bố và biến động khối lượng giao nhận trong thực tiễn. Đây là các chỉ tiêu của toàn ngành bưu chính Việt Nam, không đồng nhất với số đơn giao hàng chặng cuối và không thuộc mẫu Jilin được sử dụng trong đồ án.
+Giao hàng chặng cuối là bước đưa kiện hàng đến người nhận. Tại Việt Nam, sản lượng bưu gửi toàn ngành bưu chính tăng từ khoảng 3,2 tỷ năm 2024 lên 4,1 tỷ năm 2025~\cite{vietnam2024,vietnam2025}. Ở quy mô từng vùng giao hàng, tổng số đơn chỉ phản ánh một phần khối lượng công việc. Hai vùng có cùng tổng số đơn vẫn có thể khác nhau đáng kể nếu một vùng tiếp nhận đơn đều đặn còn vùng kia tập trung đơn vào một vài ngày trong tuần.
 
-Khi quan sát hoạt động giao hàng ở cấp độ địa phương, mỗi bản ghi có thể chứa định danh đơn, mã vùng, vị trí điểm giao và thời điểm người giao tiếp nhận đơn. Việc xem xét từng bản ghi riêng lẻ khó cho thấy khu vực nào có nhiều đơn, mức độ dao động theo ngày hoặc sự liên hệ giữa các vùng. Tổng hợp dữ liệu theo không gian và thời gian chuyển các bản ghi cấp đơn thành những đại lượng có thể đối chiếu. Chẳng hạn, hai vùng có tổng số đơn tương đương vẫn có thể khác nhau về mức dao động hoặc về phân bố theo thứ trong tuần. Những khác biệt này có ý nghĩa khi xem xét khối lượng công việc, nhưng không thể chỉ dựa vào số đếm để kết luận về công suất hay mức độ quá tải.
-
-Bộ dữ liệu LaDe do Wu và cộng sự công bố quy tụ khoảng 10,677 triệu kiện hàng, từ khoảng 21 nghìn người giao trong sáu tháng hoạt động thực tế, bao gồm cả nhận hàng và giao hàng tại nhiều thành phố với đặc điểm không gian--thời gian khác nhau~\cite{lade}. Công trình này giới thiệu nguồn dữ liệu và thử nghiệm các bài toán dự đoán lộ trình, thời điểm đến và dự báo trên đồ thị không gian--thời gian; trong khi đó, phạm vi của đồ án là phân tích mô tả trên tập con Jilin thuộc LaDe-D. Tập con sử dụng trong đồ án gồm 31\,415 đơn ghi nhận hợp lệ tại bốn mã vùng, với thông tin ngày tiếp nhận và tọa độ điểm giao. Đây là cơ sở để kết hợp thống kê theo nhóm với trực quan hóa theo vị trí.
-
-Vấn đề cụ thể cần làm rõ trong đồ án là những thông tin mà bản đồ số đếm và tổng số đơn toàn kỳ chưa thể hiện đầy đủ: sự khác biệt về mức điển hình theo thứ, độ phân tán của từng vùng và mức đồng biến giữa các chuỗi theo ngày. Để trả lời, đồ án đối chiếu tương quan mẫu Pearson trên số đơn gốc và trên độ lệch so với trung vị cùng thứ, kết hợp kiểm tra độ nhạy khi thay đổi kỳ phân tích. Hệ thống bản đồ tương tác đóng vai trò kết nối các kết quả này với không gian địa lý, giúp người đọc đối chiếu vùng, ngày và phạm vi dữ liệu. Đây là vấn đề nghiên cứu trong phạm vi tập con Jilin, không hàm ý rằng các nghiên cứu trước chưa từng xem xét những vấn đề tương tự.
+Để xem xét những khác biệt này, đồ án sử dụng dữ liệu giao hàng tại Jilin thuộc bộ LaDe-D~\cite{lade}. Thời điểm tiếp nhận và vị trí điểm giao cho phép so sánh số đơn theo ngày giữa các vùng và xác định nơi tập trung đơn trên bản đồ.
 
 \section{Phát biểu bài toán}
 
-Chỉ tiêu nghiên cứu là \textbf{số đơn được người giao tiếp nhận có bản ghi trong mẫu}, tính theo ngày của trường \texttt{accept\_time}. Đây là số đơn ghi nhận trong bộ dữ liệu, không phải số đơn phát sinh của toàn bộ thị trường giao hàng tại Jilin, cũng không phải số đơn đã giao thành công trong ngày.
+Từ 31\,415 bản ghi hợp lệ trong tệp \path{data/raw/delivery_jl.csv}, bài toán đặt ra là xác định mức tiếp nhận đơn điển hình của từng vùng, đo mức dao động quanh giá trị đó và tìm những cặp vùng có số đơn tăng giảm cùng nhau so với mức thường thấy vào cùng thứ trong tuần.
 
-Đầu vào gồm các bản ghi cấp đơn của tệp \path{data/raw/delivery_jl.csv}. Quy trình cần xây dựng hai nhóm đầu ra có thể đối chiếu với nhau:
-\begin{enumerate}
-    \item Bảng vùng--ngày, trong đó mỗi dòng tương ứng với một mã vùng và một ngày lịch. Bảng này cung cấp số đơn, trạng thái quan sát và cơ sở tính các thống kê theo vùng, theo thứ và theo cặp vùng.
-    \item Bảng tổng hợp không gian theo ô H3, ngày, mã vùng và loại AOI (Area of Interest). Bảng này cung cấp số đếm cho bản đồ để hiển thị phân bố đơn, cập nhật theo bộ lọc và tra cứu chuỗi theo ô.
-\end{enumerate}
+Đơn vị phân tích là \textbf{một vùng trong một ngày}. Mỗi đơn được tính vào vùng mang mã tương ứng trong dữ liệu và vào ngày người giao tiếp nhận đơn theo trường \texttt{accept\_time}. Số đếm này chỉ phản ánh các đơn được tiếp nhận trong mẫu, không cho biết số đơn đã giao thành công hay tổng nhu cầu giao hàng tại Jilin.
 
-Từ bảng vùng--ngày, tính mức điển hình và độ phân tán của số đơn theo từng thứ trong tuần. Sau đó, ghép chuỗi của từng cặp vùng theo ngày lịch để tính tương quan trước và sau điều chỉnh theo trung vị cùng thứ trong kỳ đang xét.
+Đồ án lập bảng số đơn theo ngày cho từng vùng. Nếu cả bốn vùng đều không có bản ghi trong một ngày, ngày đó được giữ khuyết và loại khỏi phép tính. Nếu chỉ một số vùng không có bản ghi, các vùng này được gán 0 đơn trong ngày và đánh dấu để phân biệt với số đếm quan sát trực tiếp.
+
+Từ bảng này, đồ án tính trung vị và khoảng tứ phân vị (IQR) cho từng vùng và từng nhóm ngày cùng thứ. Để so sánh hai vùng, đồ án ghép số đơn theo ngày và tính hệ số tương quan Pearson trước và sau khi trừ trung vị cùng thứ của từng vùng. Chẳng hạn, số đơn của một ngày thứ Hai ở vùng 31 được so với trung vị của các ngày thứ Hai tại chính vùng 31 trong khoảng thời gian đang xét.
+
+Song song với bảng thống kê, đồ án tổng hợp số đơn theo ô lưới H3, ngày, mã vùng và loại địa điểm (AOI). Bản đồ tương tác cho phép lọc theo các tiêu chí này và tra cứu chuỗi số đơn tại từng ô để xem các đơn tập trung ở đâu trong vùng.
 
 \section{Câu hỏi nghiên cứu}
 
 \begin{enumerate}
-    \item Số đơn ghi nhận biến động như thế nào giữa bốn vùng và giữa các thứ trong tuần, xét cả mức điển hình và độ phân tán?
-    \item Sau khi xét mức điển hình cùng thứ của từng vùng, những cặp vùng nào vẫn có xu hướng cùng cao hoặc cùng thấp? Mức đồng biến thay đổi thế nào khi đổi kỳ phân tích?
-\end{enumerate}
+    \item \textbf{Số đơn tiếp nhận mỗi ngày khác nhau như thế nào giữa các vùng và giữa các thứ trong tuần?} Trong bốn vùng 31, 53, 129 và 165, vùng nào có trung vị số đơn mỗi ngày cao nhất và vùng nào có IQR lớn nhất? Trong từng vùng, thứ nào thường có nhiều đơn nhất và thứ nào có số đơn dao động nhiều nhất? Khi giới hạn phân tích ở 98 ngày đối chiếu, trung vị và IQR của từng vùng thay đổi bao nhiêu so với toàn bộ 170 ngày lịch?
 
-Hệ thống bản đồ tương tác là công cụ trình bày và tra cứu các kết quả phục vụ hai câu hỏi trên. Màu sắc trên bản đồ không thay thế việc đọc hệ số, số ngày quan sát và phạm vi mẫu dùng trong phép tính.
+    \item \textbf{Những cặp vùng nào thường cùng cao hơn hoặc cùng thấp hơn mức điển hình của từng vùng vào cùng một ngày?} Với từng cặp trong sáu cặp vùng, hệ số Pearson thay đổi bao nhiêu khi chuyển từ số đơn gốc sang độ lệch so với trung vị cùng thứ? Khi tính lại trên 98 ngày đối chiếu, cặp nào có tương quan mạnh hơn, cặp nào có tương quan yếu hơn và cặp nào thay đổi nhiều nhất?
+\end{enumerate}
 
 \section{Phạm vi nghiên cứu}
 
-Phạm vi không gian gồm bốn vùng có mã 31, 53, 129 và 165 của tập con Jilin. Mã vùng được sử dụng như nhãn phân nhóm từ dữ liệu nguồn, không đồng nhất với ranh giới hành chính. Phạm vi thời gian gồm hai kỳ như trong Bảng~\ref{tab:periods}.
+Bốn mã vùng 31, 53, 129 và 165 là nhãn phân nhóm trong dữ liệu Jilin, không đại diện cho ranh giới hành chính. Bảng~\ref{tab:periods} trình bày khoảng thời gian dùng cho phân tích chính và khoảng thời gian ngắn hơn dùng để đối chiếu.
 
 \begin{table}[ht]
 \centering
-\caption{Hai kỳ phân tích của đồ án}
+\caption{Phạm vi thời gian của phân tích chính và phân tích đối chiếu}
 \label{tab:periods}
 \begin{tabular}{lccr}
 \toprule
-Kỳ & Từ ngày & Đến ngày & Ngày lịch \\
+Mục đích & Từ ngày & Đến ngày & Số ngày lịch \\
 \midrule
-Toàn kỳ & 12/05 & 28/10 & 170 \\
-Cửa sổ đối chiếu & 27/06 & 02/10 & 98 \\
+Phân tích chính & 12/05 & 28/10 & 170 \\
+Đối chiếu & 27/06 & 02/10 & 98 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Do trường ngày trong tệp nguồn chỉ thể hiện tháng và ngày, đồ án sử dụng lịch quy ước năm 2022 để dựng lịch chung và xác định thứ trong tuần. Năm trên trục thời gian là quy ước xử lý, không được dùng để khẳng định năm thu thập của các bản ghi. Toàn kỳ là phạm vi phân tích chính; cửa sổ đối chiếu được dùng để kiểm tra độ nhạy.
+Tệp nguồn chỉ ghi tháng và ngày nên đồ án dùng lịch năm 2022 để xác định thứ trong tuần. Đây là năm quy ước khi xử lý dữ liệu. Trong 170 ngày lịch, có 163 ngày có bản ghi ở ít nhất một vùng. Khoảng đối chiếu gồm 14 tuần trọn vẹn, mỗi ngày đều có bản ghi ở cả bốn vùng. Việc tính lại các chỉ tiêu trên khoảng này giúp kiểm tra mức độ thay đổi của kết quả khi thu hẹp phạm vi thời gian.
 
 Đồ án tập trung vào thống kê mô tả, tương quan tuyến tính trong mẫu và trực quan hóa trên bản đồ. Kết quả không nhằm dự báo số đơn, tối ưu lộ trình, phân loại vùng hoặc đánh giá quan hệ nhân quả giữa các vùng. Phạm vi kết luận phụ thuộc vào độ bao phủ quan sát của tập dữ liệu.
 
@@ -261,7 +259,7 @@ Các đóng góp cụ thể của đồ án bao gồm:
 \begin{itemize}
     \item Quy trình kiểm tra, chuẩn hóa và tổng hợp dữ liệu có thể chạy lại từ CSV nguồn; các bảng kết quả có khóa và quy tắc xử lý ngày thiếu rõ ràng.
     \item Notebook phân tích và bảng kết quả thống kê theo vùng--thứ, theo ngày và theo cặp vùng, cho cả hai kỳ phân tích.
-    \item Bản đồ tương tác trên nền OpenStreetMap, gồm bản đồ số đơn theo ô H3, lớp mật độ, phạm vi vùng quan sát, hồ sơ vùng và tra cứu tương quan.
+    \item Bản đồ tương tác trên nền OpenStreetMap, gồm bản đồ số đơn theo ô H3, lớp mật độ theo ô và hai bề mặt liên tục KDE, IDW, phạm vi vùng quan sát, hồ sơ vùng và tra cứu tương quan.
 \end{itemize}
 
 \section{Phương pháp tiếp cận và cấu trúc báo cáo}
@@ -574,6 +572,7 @@ Tệp trong \path{demo/data/} & Chức năng \\
 \midrule
 \path{h3_cells.geojson} & Hình học 293 ô H3 mức 8. \\
 \path{daily_cell_demand.json} & Lịch quan sát; số đếm theo ngày, ô, vùng và loại AOI; tổng số đơn đủ điều kiện. \\
+\path{order_points.json} & Tọa độ đích, mã vùng và loại AOI theo ngày tiếp nhận để tính KDE. \\
 \path{regional_profiles.json} & 56 nhóm vùng--thứ, 1\,072 dòng vùng--ngày của hai kỳ; trung vị, độ lệch, cờ trạng thái. \\
 \path{regional_correlations.json} & Hai hệ số Pearson, $\Delta r$, số ngày ghép, trạng thái và chuỗi ngày cho sáu cặp ở mỗi kỳ. \\
 \bottomrule
@@ -609,6 +608,48 @@ với $\sigma=0{,}75$ km. Bán kính xét ô lân cận là $3\sigma=2{,}25$ km.
 
 Phạm vi vùng được dựng từ các ô H3 có bản ghi của vùng trong toàn kỳ. Đường bao được tạo bằng các cạnh ngoài của tập ô thuộc vùng, bỏ các cạnh trùng ở bên trong. Những ô chứa đơn của nhiều vùng có ký hiệu riêng; số đếm bên trong ô vẫn được tổng hợp theo mã vùng gốc. Phạm vi này không được diễn giải là ranh giới hành chính. Hình~\ref{fig:atlas-h3} minh họa trực tiếp lớp H3 và phạm vi vùng quan sát.
 \FloatBarrier
+
+\subsection{Ước lượng mật độ từ điểm giao và nội suy từ ô H3}
+\label{sec:surface}
+
+Hai cách dựng bề mặt liên tục sử dụng cùng bộ lọc ngày tiếp nhận, vùng và loại AOI. Cả hai biểu diễn số đơn trên một km$^2$ trong một ngày có quan sát. Điểm khác biệt nằm ở dữ liệu đầu vào. Phương pháp KDE giữ vị trí từng điểm giao, còn IDW sử dụng mật độ trung bình của từng ô H3.
+
+\textbf{Ước lượng bằng hàm nhân Gauss (KDE).}
+Gọi $x_i$ là vị trí giao của đơn thứ $i$ trong $n$ đơn sau lọc. Với khoảng cách tính theo km, mật độ tại vị trí $x$ được ước lượng bằng
+\begin{equation}
+\widehat{\lambda}_{\sigma}(x)=
+\frac{1}{2\pi\sigma^2 D}\sum_{i=1}^{n}
+\exp\!\left(-\frac{\lVert x-x_i\rVert^2}{2\sigma^2}\right).
+\label{eq:point-kde}
+\end{equation}
+Mỗi đơn đóng góp một hàm nhân có tích phân bằng một trước khi chia cho $D$. Do đó, tích phân lý thuyết trên toàn mặt phẳng bằng $n/D$. Trên bản đồ, một phần đóng góp nằm ngoài miền hiển thị, nhất là khi tăng độ rộng $\sigma$.
+
+\textbf{Nội suy theo nghịch đảo khoảng cách (IDW).}
+Gán cho tâm ô $j$ giá trị $z_j=C_j/(A_jD)$ từ số đếm gốc, tránh làm mượt hai lần. Với $d_j$ là khoảng cách từ $x$ đến tâm ô, đặt $J(x)=\{j:0<d_j<R\}$. Đồ án dùng trọng số Shepard cải biên với số mũ 2 và bán kính $R=2{,}25$ km:
+\begin{equation}
+\widehat{z}(x)=\frac{\sum_{j\in J(x)}w_jz_j}{\sum_{j\in J(x)}w_j},
+\qquad w_j=\left(\frac{1}{d_j}-\frac{1}{R}\right)^2.
+\label{eq:local-idw}
+\end{equation}
+Trọng số giảm về 0 khi $d_j$ tiến đến $R$. Tại tâm ô, phương pháp trả đúng $z_j$. Nếu không có tâm nào trong bán kính, vị trí được để trống. Phép nội suy này không bảo đảm bảo toàn tổng số đơn.
+
+\textbf{Lưới tính và miền quan sát.}
+Hai phương pháp dùng chung lưới xấp xỉ 80 m trên nền Web Mercator, hiệu chỉnh tỷ lệ theo vĩ độ trung bình của các ô. Với KDE, trình duyệt phân bổ trọng số mỗi đơn lên bốn điểm lưới gần nhất theo nội suy song tuyến tính, rồi tích chập Gauss theo hai trục đến khoảng $4\sigma$ mỗi phía. Mỗi điểm ảnh được gán cho ô H3 chứa tâm của nó.
+
+Chỉ các ô từng có đơn trong vùng đã chọn suốt kỳ nghiên cứu được tô màu. Nếu $D=0$, cả hai lớp để trống. Khi $D>0$, ô thuộc miền nhưng không có bản ghi theo bộ lọc được tính là 0 đơn ghi nhận. Mật độ ước lượng tại đó vẫn có thể dương do các đơn lân cận. Dữ liệu ngoài miền chưa đủ để kết luận về nhu cầu.
+
+\subsection{Tra cứu và so sánh hai bề mặt mật độ}
+
+Trong lớp \textit{Mật độ giao hàng}, người dùng kéo vạch chia để lần lượt xem KDE và IDW tại cùng vị trí. Khi trỏ lên bản đồ, số đơn ghi nhận trong ô được hiển thị cùng mật độ ước lượng. Có thể điều chỉnh độ phủ màu, bật lưới H3, viền đứt cho ô có 0 đơn và đường đồng mức.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/atlas_density_compare.png}
+\caption{KDE 750 m bên trái và IDW bên phải trên toàn kỳ, cùng thang màu Inferno và phân vị 98\%. Nền bản đồ \textcopyright{} OpenStreetMap contributors.}
+\label{fig:atlas-surface}
+\end{figure}
+
+Màu được nội suy tuyến tính giữa các mốc trên bảng YlOrRd hoặc Inferno. Thang cố định dùng chung các mốc khi đổi bộ lọc. Thang thích ứng chia đều khoảng từ 0 đến phân vị 98\% của các giá trị dương. Khi so sánh, phân vị được tính chung trên cả hai bề mặt trước khi chia màn hình. Do ngưỡng này thay đổi theo mẫu, chỉ nên so màu trong cùng lần hiển thị. Nếu không có giá trị dương, giao diện trở về thang cố định.
 
 \subsection{Hồ sơ vùng}
 
@@ -656,7 +697,7 @@ Khi chọn cặp vùng, hệ thống hiển thị hai hệ số, $\Delta r$, s�
 
 \section{Tiêu chí kiểm tra hiển thị}
 
-Các phép đối chiếu được thực hiện trên phiên bản mã nguồn \texttt{7225a13}~\cite{repo}. Số đếm từ dữ liệu nguồn và từ dữ liệu bản đồ phải trùng nhau khi sử dụng cùng khoảng ngày, vùng và loại AOI. Một số trường hợp đã đối chiếu được trình bày trong Bảng~\ref{tab:filter-test}.
+Các phép đối chiếu số đếm ban đầu được thực hiện trên phiên bản mã nguồn \texttt{7225a13}~\cite{repo}. Số đếm từ dữ liệu nguồn và từ dữ liệu bản đồ phải trùng nhau khi sử dụng cùng khoảng ngày, vùng và loại AOI. Một số trường hợp đã đối chiếu được trình bày trong Bảng~\ref{tab:filter-test}.
 
 \begin{table}[ht]
 \centering
@@ -699,7 +740,7 @@ Cặp 31--165, cửa sổ đối chiếu & $n=98$; $r_{\text{gốc}}=0{,}2518$; 
 \end{tabularx}
 \end{table}
 
-Kết quả nghiệm thu xác nhận 7 bảng CSV và 4 tệp JSON/GeoJSON tái tạo khớp dữ liệu bàn giao; 25/25 kiểm thử Python, 15/15 kiểm thử JavaScript và cả hai notebook đều đạt. Các luồng lọc dữ liệu, hồ sơ vùng, tương quan Pearson, mật độ và tra cứu ô đã được kiểm tra trực tiếp trên trình duyệt. Các kết quả thống kê hiển thị nhất quán với bảng phân tích.
+Bộ kiểm thử gồm 25 kiểm thử Python và 21 kiểm thử JavaScript, tất cả đều đạt. Các kiểm thử mật độ đối chiếu số điểm giao theo ngày tiếp nhận, vùng và loại AOI với số đếm H3, kiểm tra tích phân của hàm nhân, giá trị IDW tại tâm ô và cách tô màu ô có 0 đơn. Kiểm tra trên trình duyệt với ngày 20/06 cho thấy cả hai lớp đều để trống. Với ngày 12/05 và vùng 31, giao diện ghi nhận 0 đơn trên cả 57 ô thuộc phạm vi vùng.
 \FloatBarrier
 
 \chapter{Kết quả}
@@ -882,6 +923,68 @@ Phạm vi & Ngày lịch & Ngày QS & Tổng đơn & Đơn/ngày QS & Người g
 Trong 98 ngày của cửa sổ, mẫu ghi nhận 23\,871 đơn, trung bình 243,58 đơn/ngày, và trung bình 13,01 người giao có bản ghi/ngày. Ngoài cửa sổ, 65 trên 72 ngày lịch có quan sát, với 7\,544 đơn (116,06 đơn/ngày quan sát) và trung bình 10,08 người giao có bản ghi/ngày quan sát. Các khác biệt về số đơn, số người giao có bản ghi và tình trạng thiếu quan sát cho thấy cửa sổ có đặc điểm độ phủ quan sát khác phần còn lại. Đây là dấu hiệu để diễn giải độ nhạy, không đủ để xác định số người giao là nguyên nhân gây thay đổi tương quan hay nhu cầu thực tế.
 \FloatBarrier
 
+\section{So sánh mật độ KDE và IDW tại Jilin}
+\label{sec:density-results}
+
+\subsection{Ảnh hưởng của độ rộng hàm nhân}
+
+Trên toàn kỳ, 31\,415 đơn trong 163 ngày có quan sát tương ứng với trung bình 192,73 đơn/ngày. Bảng~\ref{tab:surface-results} so sánh năm độ rộng KDE và một cấu hình IDW trên cùng 24\,727 điểm ảnh thuộc 293 ô H3. Diện tích tập trung được tính bằng diện tích các điểm ảnh có mật độ từ 2 đơn/km$^2$/ngày trở lên. Ngưỡng 2 được chọn để mô tả sự thay đổi diện tích giữa các cấu hình.
+
+\begin{table}[H]
+\centering
+\caption{Mật độ toàn kỳ và sai số đối chiếu theo thời gian}
+\label{tab:surface-results}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Phương pháp & Đỉnh & Diện tích (km$^2$) & Đơn/ngày & MAE & RMSE \\
+\midrule
+KDE 250 m   & 11,74 & 32,99 & 190,91 & 0,394 & 0,716 \\
+KDE 500 m   & 7,04 & 36,89 & 186,62 & 0,386 & 0,647 \\
+KDE 750 m   & 5,65 & 38,08 & 181,63 & 0,382 & 0,616 \\
+KDE 1\,000 m & 4,91 & 35,65 & 176,14 & 0,376 & 0,590 \\
+KDE 1\,500 m & 3,86 & 31,94 & 163,61 & 0,372 & 0,547 \\
+IDW         & 9,26 & 35,74 & 193,11 & 0,399 & 0,667 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đỉnh mật độ giảm từ 11,74 xuống 3,86 đơn/km$^2$/ngày khi tăng $\sigma$ từ 250 m lên 1\,500 m. Diện tích trên ngưỡng đạt mức lớn nhất ở 750 m rồi giảm dần. Ở độ rộng nhỏ, các đỉnh tập trung trong diện tích hẹp. Khi độ rộng tăng, các đỉnh lan rộng, sau đó một phần bề mặt giảm xuống dưới ngưỡng. Atlas giữ mặc định 750 m để quan sát các cụm ở quy mô trung gian.
+
+Cột đơn/ngày là tích phân xấp xỉ trong miền hiển thị, tính bằng tổng mật độ nhân với diện tích điểm ảnh. Với KDE 1\,500 m, giá trị chỉ còn 163,61 đơn/ngày do một phần hàm nhân vượt ra ngoài miền. IDW đạt 193,11 đơn/ngày, gần mức quan sát trong mẫu này. Sai số lưới, biên và cách nội suy đều có thể ảnh hưởng đến kết quả. Khi cần tổng số đơn, sử dụng trực tiếp số đếm gốc.
+
+\subsection{Đối chiếu trên 33 ngày quan sát cuối}
+
+Đồ án dựng từng bề mặt từ 130 ngày quan sát đầu đến 20/09, rồi tích phân trong từng ô $j$ để thu số đơn trung bình ước lượng $\widehat c_j$. Gọi $c_j$ là số đơn trung bình trong ô trên 33 ngày có quan sát từ 21/09 đến 28/10. Với $m=293$ ô và $e_j=\widehat c_j-c_j$, hai cột cuối của Bảng~\ref{tab:surface-results} được tính bằng
+\[
+\mathrm{MAE}=\frac{1}{m}\sum_{j=1}^{m}|e_j|,\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_{j=1}^{m}e_j^2}.
+\]
+Mỗi ô có cùng trọng số. Cả hai chỉ tiêu có đơn vị đơn/ô/ngày. KDE 1\,500 m có sai số thấp nhất trong lần chia này, đồng thời làm giảm mạnh các đỉnh mật độ. Miền H3 đã được xác định từ toàn kỳ. Phép đối chiếu đánh giá độ ổn định của phân bố trên miền đã biết, chưa đủ để chọn độ rộng tối ưu cho kỳ khác hay dự báo ở vùng mới.
+
+\subsection{Chọn thang màu cho khoảng ngày ngắn}
+
+Đồ án kiểm tra 163 ngày riêng lẻ và 24 khoảng bảy ngày lịch liên tiếp, không chồng lấn, bắt đầu từ 12/05. Hai ngày dư cuối kỳ được bỏ qua khi chia tuần. Mỗi khoảng chỉ tính các ngày có quan sát. Tỷ lệ bão hòa là tỷ lệ điểm ảnh đạt hoặc vượt ngưỡng màu cao nhất trong toàn bộ điểm ảnh dương gộp qua các khoảng cùng độ dài.
+
+\begin{table}[H]
+\centering
+\caption{Tỷ lệ điểm ảnh bão hòa theo ngưỡng màu, mọi vùng và mọi AOI}
+\label{tab:surface-scale}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Khoảng & Phương pháp & Đỉnh & Ngưỡng 6 & Ngưỡng 15 \\
+\midrule
+1 ngày & KDE 750 m & 16,69 & 4,8191\% & 0,0039\% \\
+1 ngày & IDW & 44,16 & 9,0961\% & 0,3734\% \\
+7 ngày & KDE 750 m & 8,84 & 3,2286\% & 0\% \\
+7 ngày & IDW & 17,64 & 6,9675\% & 0,0140\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với IDW theo ngày, tăng ngưỡng từ 6 lên 15 làm tỷ lệ bão hòa giảm từ 9,0961\% xuống 0,3734\%. Vì vậy, thang cố định dùng các mốc $0$, $0{,}25$, $1$, $2$, $4$, $7$ và $15$ đơn/km$^2$/ngày. Các mốc dày hơn ở đầu thấp giúp phân biệt mật độ toàn kỳ. Giá trị từ 15 trở lên cùng màu nhưng vẫn tra được số ước lượng. Khi đổi độ rộng KDE, vùng hoặc loại AOI, tỷ lệ bão hòa có thể thay đổi.
+
 \section{Thảo luận và giới hạn}
 
 Kết quả trả lời hai câu hỏi nghiên cứu cần được đọc trong phạm vi của tập con Jilin và cách hình thành chỉ tiêu số đơn. Các giới hạn chính gồm:
@@ -908,6 +1011,8 @@ Tuy nhiên, số đơn không trực tiếp cho biết số giờ lao động ho
 \textbf{Đối với câu hỏi nghiên cứu thứ nhất}, số đơn có sự khác biệt giữa bốn vùng và giữa các thứ trong tuần, xét cả mức điển hình và độ phân tán. Trong toàn kỳ, vùng 53 có trung vị 75 đơn/ngày và IQR 85, cao nhất trong bốn vùng; vùng 165 có trung vị 23 đơn/ngày và IQR 13. Hồ sơ theo thứ cho thấy trung bình và trung vị không phải lúc nào cũng biến đổi cùng cách. Trong cửa sổ 98 ngày, trung vị của bốn vùng đều cao hơn toàn kỳ, IQR đều giảm và không có vùng--ngày gán 0. Do đó, mô tả khối lượng công việc cần kết hợp mức điển hình, IQR, cỡ mẫu và kỳ phân tích.
 
 \textbf{Đối với câu hỏi nghiên cứu thứ hai}, cả sáu cặp vùng đều có Pearson dương trước và sau điều chỉnh theo trung vị cùng thứ, với 163 ngày ghép ở toàn kỳ và 98 ngày ở cửa sổ đối chiếu. Mức thay đổi do điều chỉnh nhỏ ($|\Delta r|<0{,}012$ trong cả 12 trường hợp). Khi đổi kỳ, hệ số thay đổi rõ hơn; chẳng hạn Pearson điều chỉnh của cặp 31--165 giảm từ 0,5393 xuống 0,2401, trong khi cặp 129--165 tăng từ 0,4923 lên 0,5983. Những kết quả này cho thấy mức đồng biến trong mẫu phụ thuộc vào kỳ phân tích nhiều hơn vào phép điều chỉnh theo thứ đã chọn.
+
+So sánh không gian cho thấy KDE làm nổi bật các cụm điểm giao, còn IDW phản ánh sự thay đổi mật độ giữa tâm các ô H3. Trên miền quan sát cố định, tăng độ rộng KDE giúp giảm sai số đối chiếu ở 33 ngày cuối nhưng cũng làm giảm độ cao của các đỉnh. Vì vậy, cần đọc bề mặt mật độ cùng với số đơn gốc và phạm vi có dữ liệu.
 
 Ba đầu ra chính của đồ án là: (i) quy trình xử lý dữ liệu có thể tái tạo từ CSV nguồn và đối chiếu số đếm; (ii) các bảng, công thức và notebook phân tích thống kê có thể kiểm tra lại; (iii) bản đồ tương tác để tra cứu phân bố không gian, hồ sơ vùng và tương quan theo hai kỳ. Báo cáo và phụ lục ghi rõ công thức, quy tắc tứ phân vị, ngày ghép và nguồn số liệu nhằm bảo đảm khả năng đối chiếu giữa các đầu ra.
 
@@ -1193,6 +1298,7 @@ python -m src.spatial_aggregation
 python -m src.map_data
 python -m src.atlas_correlation_data
 python -m src.atlas_region_profile_data
+python -m src.atlas_points
 \end{verbatim}
 
 Chạy từ đầu hai notebook trong thư mục \path{notebooks/}:
@@ -1209,6 +1315,13 @@ Truy cập \url{http://localhost:8000}, chọn vùng, kỳ và bộ lọc phù h
 python -m unittest discover -s tests -v
 node --test tests/test_atlas_correlation.js
 node --test tests/test_atlas_region_profile.js
+node --test tests/test_atlas_routes.js
+node --test tests/test_atlas_kde.js
+\end{verbatim}
+
+Để tái lập Bảng~\ref{tab:surface-results} và Bảng~\ref{tab:surface-scale}, chạy từ thư mục gốc. Chương trình dùng cùng hàm tính mật độ với bản đồ.
+\begin{verbatim}
+node tests/density_experiment.js
 \end{verbatim}
 
 Riêng bản thảo báo cáo cục bộ, lệnh sau đối chiếu dữ liệu CSV với dữ liệu nguồn và JSON của bản đồ rồi xuất lại các hàng bảng, hình thống kê và dữ liệu ví dụ tính tay. Mã này chỉ phục vụ báo cáo, không thay đổi quy trình thực hiện trong notebook hoặc tệp CSV chính thức.
