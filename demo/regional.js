@@ -485,7 +485,7 @@ function configureRegions(map, features, demand, calendar, controls, update, cor
     if (route) {
       decorations.clearLayers();
       el("boundary_legend").hidden = true;
-      el("map_subtitle").textContent = "Nối thẳng các điểm giao liên tiếp của một shipper. Không phải đường đi GPS thực tế.";
+      el("map_subtitle").textContent = "Nối các điểm giao liên tiếp theo từng shipper trong ngày. Không phải đường đi GPS thực tế.";
       return;
     }
     if (correlation) renderCorrelation();

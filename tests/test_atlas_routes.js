@@ -36,17 +36,19 @@ test("route controls, graph size, pause and teardown", async () => {
     addEventListener(type, fn) { this[type] = fn; },
     replaceChildren(...options) { this.value = options[0]?.value || ""; this.options = options; },
     add(option) { this.options.push(option); },
+    append(option) { this.options.push(option); },
   };
   const layers = [];
   const layer = {addTo() { return this; }, clearLayers() { layers.length = 0; }};
-  const shape = () => ({on() { return this; }, addTo() { layers.push(this); }});
+  const shape = () => ({bindTooltip() { return this; }, on(type, fn) { this[type] = fn; return this; }, addTo() { layers.push(this); }});
   const point = {equals: () => false, add() { return this; }, divideBy() { return this; }};
   let tick;
   const configure = vm.runInNewContext(source + "\nconfigureRoutes", {
     el, loadJSON: async () => data,
     Option: function(label, value) { this.value = value; },
-    document: {querySelector: el, createElement: () => ({style: {}})},
-    L: {layerGroup: () => layer, latLng: () => point, latLngBounds() {}, marker: shape, polyline: shape, divIcon() {}},
+    document: {querySelector: el, createElement: () => ({style: {setProperty(key,value) { this[key] = value; }}})},
+    L: {layerGroup: () => layer, latLng: () => point, latLngBounds: () => ({extend() {}}),
+      canvas: () => ({}), circleMarker: shape, marker: shape, polyline: shape, divIcon() {}},
     setInterval(fn) { tick = fn; return 1; }, clearInterval() { tick = null; },
   });
   const routes = configure({getCenter() {}, getZoom() {}, closePopup() {}, fitBounds() {},
@@ -60,6 +62,17 @@ test("route controls, graph size, pause and teardown", async () => {
   tick();
   el("route_play").click();
   assert.equal(tick, null);
+  el("route_play").click();
+  el("route_all").checked = true;
+  el("route_all").change();
+  assert.equal(tick, null);
+  assert.equal(el("route_driver").value, "*");
+  assert.equal(el("route_totals").textContent, "31415 điểm giao · 29482 chặng");
+  assert.equal(new Set(el("route_colors").options.map(b => b.style["--courier"])).size, 57);
+  layers[0].click();
+  assert.equal(el("route_all").checked, false);
+  assert.ok(data.days[el("route_day").value][el("route_driver").value]);
+  el("route_reset").click();
   el("route_play").click();
   await routes.setActive(false);
   assert.equal(tick, null);

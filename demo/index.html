@@ -38,6 +38,7 @@
       <section class="card filters" id="route_panel" hidden>
         <h2>Hành trình giao hàng</h2>
         <fieldset id="route_fields" disabled>
+          <label class="check_control"><input type="checkbox" id="route_all">Toàn bộ dữ liệu</label>
           <label>Ngày giao<input id="route_day" type="date" required></label>
           <label>Shipper (mã thay thế)<select id="route_driver"></select></label>
           <div class="route_times">
@@ -46,7 +47,7 @@
           </div>
           <div>
             <label class="check_control"><input type="checkbox" id="route_vertices" checked>Đỉnh (V) · Điểm giao</label>
-            <label class="check_control"><input type="checkbox" id="route_edges" checked>Cạnh (E) · Hướng giao</label>
+            <label class="check_control"><input type="checkbox" id="route_edges" checked>Cạnh (E) · Chặng giao</label>
             <label class="check_control"><input type="checkbox" id="route_numbers" checked>Hiện số thứ tự</label>
           </div>
           <button id="route_play" disabled>Phát hành trình</button>
@@ -146,6 +147,7 @@
           <div id="map" role="region" aria-label="Bản đồ số đơn theo ô H3" aria-describedby="zoom_hint"></div>
           <p id="map_notice" class="map_notice" hidden></p>
         </div>
+        <div id="route_colors" class="map_footer" tabindex="-1" aria-label="Lọc theo màu shipper" hidden></div>
         <div class="map_footer" id="route_legend" hidden>
           <span class="route_first">Điểm đầu</span><span class="route_middle">Điểm giao</span>
           <span class="route_last">Điểm cuối</span><span>→ Thứ tự giao trong khoảng chọn</span>

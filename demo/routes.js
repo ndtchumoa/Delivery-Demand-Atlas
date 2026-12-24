@@ -28,7 +28,41 @@ function validateRoutes(data) {
   return data.days;
 }
 
+function routeGroups(days, date, driver, from, to) {
+  const groups = [];
+  for (const [day, drivers] of Object.entries(days)) {
+    if (date && date !== day) continue;
+    for (const [code, rows] of Object.entries(drivers)) {
+      if (driver !== "*" && driver !== code) continue;
+      const stops = routeWindow(rows, from, to);
+      if (stops?.length) groups.push({day, code, stops});
+    }
+  }
+  return groups;
+}
+
+// Alternate warm and cool Atlas tones before reusing a hue in another shade.
+const routePalette = [
+  "#b05a3c", "#22675b", "#a87836", "#17658a",
+  "#93445a", "#63703c", "#665884", "#803d2e",
+  "#347e89", "#855d38", "#445780", "#876078",
+];
+
+function courierColor(index) {
+  const base = routePalette[index % routePalette.length];
+  const shades = [0, -0.29, 0.21, -0.15, 0.1];
+  const shade = shades[Math.floor(index / routePalette.length) % shades.length];
+  const target = shade < 0 ? 0 : 255;
+  return base.replace(/[a-f0-9]{2}/g, hex => {
+    const channel = parseInt(hex, 16);
+    return Math.round(channel + (target - channel) * Math.abs(shade)).toString(16).padStart(2, "0");
+  });
+}
+
 function configureRoutes(map) {
+  const all = el("route_all"), legend = el("route_colors");
+  const counts = new Map(), colors = new Map();
+  let renderer;
   const layer = L.layerGroup().addTo(map);
   const day = el("route_day"), driver = el("route_driver");
   const from = el("route_from"), to = el("route_to"), play = el("route_play");
@@ -90,13 +124,78 @@ function configureRoutes(map) {
     }).on("click", () => describe("v" + i, true)).addTo(layer);
   }
 
+  function overview(valid) {
+    const groups = valid ? routeGroups(days, all.checked ? null : day.value, driver.value, from.value, to.value) : [];
+    const totals = new Map();
+    const bounds = L.latLngBounds([]);
+    renderer ??= L.canvas({padding: 0.3});
+    let n = 0;
+    for (const group of groups) {
+      const {code, stops} = group;
+      n += stops.length;
+      totals.set(code, (totals.get(code) || 0) + stops.length);
+      const path = stops.map(position);
+      for (const p of path) bounds.extend(p);
+      const color = colors.get(code);
+      const label = code + " · " + group.day + " · " + stops.length + " lượt";
+      function openDay() {
+        all.checked = false;
+        day.value = group.day;
+        chooseDay(code);
+      }
+      if (edges.checked && path.length > 1) {
+        L.polyline(path, {renderer, color, weight: 2.5, opacity: 0.7, smoothFactor: 0})
+          .bindTooltip(label).on("click", openDay).addTo(layer);
+      }
+      if (vertices.checked) {
+        const interactive = !edges.checked || path.length === 1;
+        for (const p of path) {
+          const dot = L.circleMarker(p, {renderer, radius: 3, stroke: false, fillColor: color, fillOpacity: 0.8, interactive});
+          if (interactive) dot.bindTooltip(label).on("click", openDay);
+          dot.addTo(layer);
+        }
+      }
+    }
+    if (n) map.fitBounds(bounds, {padding: [34,34], maxZoom: 16, animate: false});
+    el("route_totals").textContent = valid ? n + " điểm giao · " + (n-groups.length) + " chặng" : "—";
+    el("route_span").textContent = n ? totals.size + " shipper · " + groups.length + " hành trình theo ngày" : "";
+    message.textContent = !valid ? "Kiểm tra ngày và khoảng giờ đã chọn."
+      : !n ? "Không có lượt giao trong khoảng đã chọn."
+      : !vertices.checked && !edges.checked ? "Cả hai lớp đang ẩn."
+      : "Mỗi màu ứng với một shipper. Chọn mã để lọc hoặc chọn một chặng để xem và phát lại hành trình trong ngày.";
+    for (const [code, count] of [...totals].sort((a,b) => b[1]-a[1])) {
+      const button = document.createElement("button");
+      button.textContent = code + " · " + count + " lượt";
+      button.style.setProperty("--courier", colors.get(code));
+      button.onclick = () => {
+        driver.value = code;
+        render();
+        driver.focus();
+      };
+      legend.append(button);
+    }
+  }
+
   function render() {
     progress = 0;
     stop();
     map.closePopup();
     layer.clearLayers();
     const rows = days[day.value]?.[driver.value] || [];
-    const valid = day.validity.valid && from.validity.valid && to.validity.valid;
+    const valid = (all.checked || day.validity.valid) && from.validity.valid && to.validity.valid && from.value <= to.value;
+    const multi = all.checked || driver.value === "*";
+    legend.replaceChildren();
+    legend.hidden = !multi;
+    el("route_legend").hidden = multi;
+    const skip = document.querySelector(".skip_map");
+    skip.href = multi ? "#route_colors" : "#route_detail";
+    skip.textContent = multi ? "Đến bảng màu shipper" : "Đến chi tiết hành trình";
+    if (multi) {
+      points = [];
+      play.disabled = numbers.disabled = true;
+      el("route_detail").hidden = true;
+      return overview(valid);
+    }
     const selected = valid ? routeWindow(rows, from.value, to.value) : null;
     points = selected || [];
     const n = points.length;
@@ -124,15 +223,20 @@ function configureRoutes(map) {
   }
 
   function chooseDay(preferred) {
+    day.disabled = all.checked;
     const available = days[day.value] || {};
-    const codes = Object.keys(available).sort((a,b) => available[b].length - available[a].length || a.localeCompare(b));
-    driver.replaceChildren(...codes.map(code => new Option(code + " · " + available[code].length + " lượt cả ngày", code)));
+    const count = code => all.checked ? counts.get(code) : available[code].length;
+    const codes = all.checked ? [...counts.keys()] : Object.keys(available);
+    codes.sort((a,b) => count(b) - count(a) || a.localeCompare(b));
+    driver.replaceChildren(...codes.map(code => new Option(code + " · " + count(code) + (all.checked ? " lượt toàn kỳ" : " lượt cả ngày"), code)));
+    driver.add(new Option("Tất cả shipper", "*"));
     driver.disabled = !codes.length;
-    if (codes.includes(preferred)) driver.value = preferred;
+    if (preferred === "*" || codes.includes(preferred)) driver.value = preferred;
     render();
   }
 
   function reset() {
+    all.checked = false;
     const dates = Object.keys(days).sort();
     day.min = dates[0];
     day.max = dates.at(-1);
@@ -143,6 +247,7 @@ function configureRoutes(map) {
     chooseDay();
   }
 
+  all.addEventListener("change", () => chooseDay(all.checked ? "*" : driver.value));
   day.addEventListener("change", () => chooseDay(driver.value));
   for (const input of [driver, from, to, vertices, edges, numbers]) input.addEventListener("change", render);
   el("route_reset").addEventListener("click", reset);
@@ -175,6 +280,7 @@ function configureRoutes(map) {
     skip.href = active ? "#route_detail" : "#cell_detail";
     skip.textContent = active ? "Đến chi tiết hành trình" : "Bỏ qua bản đồ, đến chi tiết ô";
     if (!active) {
+      legend.hidden = true;
       stop();
       layer.clearLayers();
       map.closePopup();
@@ -195,6 +301,14 @@ function configureRoutes(map) {
     } finally {
       loading = false;
     }
+    for (const drivers of Object.values(days)) {
+      for (const [code, rows] of Object.entries(drivers)) {
+        counts.set(code, (counts.get(code) || 0) + rows.length);
+      }
+    }
+    [...counts.keys()].sort().forEach((code, i) => {
+      colors.set(code, courierColor(i));
+    });
     el("route_fields").disabled = false;
     if (active) reset();
   }
