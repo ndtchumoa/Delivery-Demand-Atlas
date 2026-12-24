@@ -28,10 +28,15 @@ function validateRoutes(data) {
   return data.days;
 }
 
-function routeGroups(days, date, driver, from, to) {
+function routeCalendar(days, start, end, weekday) {
+  return Object.fromEntries(Object.entries(days).filter(([date]) =>
+    date >= start && date <= end &&
+    (weekday === "" || new Date(date).getUTCDay() === Number(weekday))));
+}
+
+function routeGroups(days, driver, from, to) {
   const groups = [];
   for (const [day, drivers] of Object.entries(days)) {
-    if (date && date !== day) continue;
     for (const [code, rows] of Object.entries(drivers)) {
       if (driver !== "*" && driver !== code) continue;
       const stops = routeWindow(rows, from, to);
@@ -60,8 +65,10 @@ function courierColor(index) {
 }
 
 function configureRoutes(map) {
-  const all = el("route_all"), legend = el("route_colors");
-  const counts = new Map(), colors = new Map();
+  const scope = el("route_scope"), legend = el("route_colors");
+  const start = el("route_start"), end = el("route_end"), weekday = el("route_weekday");
+  const colors = new Map();
+  let calendar;
   let renderer;
   const layer = L.layerGroup().addTo(map);
   const day = el("route_day"), driver = el("route_driver");
@@ -125,7 +132,7 @@ function configureRoutes(map) {
   }
 
   function overview(valid) {
-    const groups = valid ? routeGroups(days, all.checked ? null : day.value, driver.value, from.value, to.value) : [];
+    const groups = valid ? routeGroups(calendar, driver.value, from.value, to.value) : [];
     const totals = new Map();
     const bounds = L.latLngBounds([]);
     renderer ??= L.canvas({padding: 0.3});
@@ -139,7 +146,7 @@ function configureRoutes(map) {
       const color = colors.get(code);
       const label = code + " · " + group.day + " · " + stops.length + " lượt";
       function openDay() {
-        all.checked = false;
+        scope.value = "day";
         day.value = group.day;
         chooseDay(code);
       }
@@ -159,7 +166,8 @@ function configureRoutes(map) {
     if (n) map.fitBounds(bounds, {padding: [34,34], maxZoom: 16, animate: false});
     el("route_totals").textContent = valid ? n + " điểm giao · " + (n-groups.length) + " chặng" : "—";
     el("route_span").textContent = n ? totals.size + " shipper · " + groups.length + " hành trình theo ngày" : "";
-    message.textContent = !valid ? "Kiểm tra ngày và khoảng giờ đã chọn."
+    message.textContent = !valid ? "Chọn ngày và giờ hợp lệ. Ngày bắt đầu không được sau ngày kết thúc, giờ bắt đầu không được sau giờ kết thúc."
+      : !Object.keys(calendar).length ? "Không có bản ghi giao hàng vào các ngày đã chọn."
       : !n ? "Không có lượt giao trong khoảng đã chọn."
       : !vertices.checked && !edges.checked ? "Cả hai lớp đang ẩn."
       : "Mỗi màu ứng với một shipper. Chọn mã để lọc hoặc chọn một chặng để xem và phát lại hành trình trong ngày.";
@@ -182,8 +190,8 @@ function configureRoutes(map) {
     map.closePopup();
     layer.clearLayers();
     const rows = days[day.value]?.[driver.value] || [];
-    const valid = (all.checked || day.validity.valid) && from.validity.valid && to.validity.valid && from.value <= to.value;
-    const multi = all.checked || driver.value === "*";
+    const valid = calendar !== null && from.validity.valid && to.validity.valid && from.value <= to.value;
+    const multi = scope.value !== "day" || driver.value === "*";
     legend.replaceChildren();
     legend.hidden = !multi;
     el("route_legend").hidden = multi;
@@ -223,23 +231,41 @@ function configureRoutes(map) {
   }
 
   function chooseDay(preferred) {
-    day.disabled = all.checked;
-    const available = days[day.value] || {};
-    const count = code => all.checked ? counts.get(code) : available[code].length;
-    const codes = all.checked ? [...counts.keys()] : Object.keys(available);
-    codes.sort((a,b) => count(b) - count(a) || a.localeCompare(b));
-    driver.replaceChildren(...codes.map(code => new Option(code + " · " + count(code) + (all.checked ? " lượt toàn kỳ" : " lượt cả ngày"), code)));
+    const single = scope.value === "day", range = scope.value === "range";
+    el("route_single").hidden = day.disabled = !single;
+    el("route_start_label").hidden = start.disabled = !range;
+    el("route_end_label").hidden = end.disabled = !range;
+    el("route_week_label").hidden = weekday.disabled = single;
+    const first = single ? day.value : range ? start.value : day.min;
+    const last = single ? day.value : range ? end.value : day.max;
+    const valid = single ? day.validity.valid : !range || (start.validity.valid && end.validity.valid && first <= last);
+    calendar = valid ? routeCalendar(days, first, last, single ? "" : weekday.value) : null;
+    const counts = new Map();
+    for (const drivers of Object.values(calendar || {})) {
+      for (const [code, rows] of Object.entries(drivers)) {
+        counts.set(code, (counts.get(code) || 0) + rows.length);
+      }
+    }
+    const dateLabel = iso => iso.split("-").reverse().join("/");
+    const summary = el("route_calendar");
+    summary.hidden = single || !valid;
+    summary.textContent = valid ? dateLabel(first) + " – " + dateLabel(last) + " · " +
+      Object.keys(calendar).length + " ngày có dữ liệu" : "";
+    const codes = [...counts.keys()].sort((a,b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+    driver.replaceChildren(...codes.map(code => new Option(code + " · " + counts.get(code) + (single ? " lượt cả ngày" : " lượt trước lọc giờ"), code)));
     driver.add(new Option("Tất cả shipper", "*"));
     driver.disabled = !codes.length;
     if (preferred === "*" || codes.includes(preferred)) driver.value = preferred;
+    else if (!single) driver.value = "*";
     render();
   }
 
   function reset() {
-    all.checked = false;
+    scope.value = "day";
+    weekday.value = "";
     const dates = Object.keys(days).sort();
-    day.min = dates[0];
-    day.max = dates.at(-1);
+    day.min = start.min = end.min = start.value = dates[0];
+    day.max = start.max = end.max = end.value = dates.at(-1);
     day.value = days["2022-08-08"] ? "2022-08-08" : day.min;
     from.value = "00:00";
     to.value = "23:59";
@@ -247,8 +273,8 @@ function configureRoutes(map) {
     chooseDay();
   }
 
-  all.addEventListener("change", () => chooseDay(all.checked ? "*" : driver.value));
-  day.addEventListener("change", () => chooseDay(driver.value));
+  scope.addEventListener("change", () => chooseDay(scope.value === "day" ? driver.value : "*"));
+  for (const input of [day, start, end, weekday]) input.addEventListener("change", () => chooseDay(driver.value));
   for (const input of [driver, from, to, vertices, edges, numbers]) input.addEventListener("change", render);
   el("route_reset").addEventListener("click", reset);
   item.addEventListener("change", () => describe(item.value, true));
@@ -301,12 +327,8 @@ function configureRoutes(map) {
     } finally {
       loading = false;
     }
-    for (const drivers of Object.values(days)) {
-      for (const [code, rows] of Object.entries(drivers)) {
-        counts.set(code, (counts.get(code) || 0) + rows.length);
-      }
-    }
-    [...counts.keys()].sort().forEach((code, i) => {
+    const codes = new Set(Object.values(days).flatMap(Object.keys));
+    [...codes].sort().forEach((code, i) => {
       colors.set(code, courierColor(i));
     });
     el("route_fields").disabled = false;

@@ -16,7 +16,7 @@
   <script defer src="./density.js"></script>
   <script defer src="./surface.js?v=vector-2"></script>
   <script defer src="./kde.js"></script>
-  <script defer src="./routes.js?v=1.2.1"></script>
+  <script defer src="./routes.js?v=calendar-1"></script>
   <script defer src="./app.js?v=1.2.1"></script>
 </head>
 <body>
@@ -38,8 +38,22 @@
       <section class="card filters" id="route_panel" hidden>
         <h2>Hành trình giao hàng</h2>
         <fieldset id="route_fields" disabled>
-          <label class="check_control"><input type="checkbox" id="route_all">Toàn bộ dữ liệu</label>
-          <label>Ngày giao<input id="route_day" type="date" required></label>
+          <label>Thời gian giao<select id="route_scope">
+            <option value="day">Một ngày</option>
+            <option value="range">Khoảng ngày</option>
+            <option value="all">Toàn bộ lịch</option>
+          </select></label>
+          <label id="route_single">Ngày giao<input id="route_day" type="date" required></label>
+          <label id="route_start_label" hidden>Từ ngày<input id="route_start" type="date" required></label>
+          <label id="route_end_label" hidden>Đến ngày<input id="route_end" type="date" required></label>
+          <label id="route_week_label" hidden>Ngày trong tuần<select id="route_weekday">
+            <option value="">Tất cả các ngày</option>
+            <option value="1">Thứ Hai</option><option value="2">Thứ Ba</option>
+            <option value="3">Thứ Tư</option><option value="4">Thứ Năm</option>
+            <option value="5">Thứ Sáu</option><option value="6">Thứ Bảy</option>
+            <option value="0">Chủ nhật</option>
+          </select></label>
+          <p class="hint" id="route_calendar" hidden></p>
           <label>Shipper (mã thay thế)<select id="route_driver"></select></label>
           <div class="route_times">
             <label>Từ giờ<input type="time" id="route_from" value="00:00" required></label>
@@ -53,7 +67,7 @@
           <button id="route_play" disabled>Phát hành trình</button>
           <button id="route_reset">Đặt lại</button>
         </fieldset>
-        <p class="hint">Lọc theo giờ giao, gồm cả phút kết thúc. Năm 2022 là quy ước lịch.</p>
+        <p class="hint">Khung giờ áp dụng cho từng ngày, gồm cả phút kết thúc. Năm 2022 là quy ước lịch.</p>
       </section>
       <section class="card filters" id="demand_filters">
         <h2>Bộ lọc bản đồ</h2>
