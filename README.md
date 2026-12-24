@@ -1,7 +1,5 @@
 # Delivery Demand Atlas
 
-**v1.3.0 · 24/12/2026** — Đã hoàn thành triển khai và kiểm tra kỹ thuật. [Năm notebook](notebooks/README.md) tái lập phân tích từ CSV gốc. Bản đồ KDE và IDW dùng cùng lưới 80 m với báo cáo. [Xem trạng thái đề tài](docs/implementation_plan.md).
-
 **Trực quan hóa số đơn giao hàng tại Jilin trên lưới H3 và phân tích biến động theo thời gian**
 
 [Mở demo trực tuyến](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Kết quả](#kết-quả-phân-tích) · [Đọc báo cáo](reports/main.pdf) · [Xem notebook](notebooks/README.md) · [Chạy trên máy](#chạy-trên-máy)

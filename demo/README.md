@@ -1,7 +1,5 @@
 # Bản đồ giao hàng tại Jilin
 
-**v1.3.0** · Lớp KDE và IDW dùng lưới 80 m. Biên màu bám theo đa giác H3 khi phóng to. Xem [notebook 03–05](../notebooks/README.md) để tái lập kết quả từ CSV gốc.
-
 [Mở Atlas trực tuyến](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Chạy trên máy](../README.md#chạy-trên-máy)
 
 ## So sánh mật độ giao hàng
@@ -15,6 +13,8 @@ Trong **Lớp bản đồ**, chọn **Mật độ giao hàng** rồi chọn **So
 - **H3 Gaussian** làm mượt mật độ giữa các ô lân cận với độ lệch chuẩn 0,75 km và bán kính 2,25 km.
 
 Mật độ được tính bằng số đơn trên mỗi km² trong một ngày có quan sát. Đường đồng mức nối những vị trí có cùng mật độ ước tính.
+
+KDE và IDW dùng chung lưới 80 m. Khi phóng to, biên màu bám theo đa giác H3. Bạn có thể tái lập kết quả từ CSV gốc bằng [notebook 03–05](../notebooks/README.md).
 
 Chọn **thang cố định** khi so sánh các ngày hoặc vùng khác nhau. Với thang thích ứng, mốc màu cao nhất là phân vị thứ 98 của các giá trị mật độ dương trên các lớp đang hiển thị. Đổi bộ lọc có thể làm thay đổi ý nghĩa của cùng một màu.
 
