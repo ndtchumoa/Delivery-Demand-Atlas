@@ -22,6 +22,7 @@ function surfaceGrid(features, step = .08) {
   const owner = new Int32Array(width*height).fill(-1);
   cells.forEach((c,i) => {
     const ring = features.get(c.id).geometry.coordinates[0].map(([lng,lat]) => project([lat,lng]));
+    c.ring = ring;
     const ys = ring.map(p => p[1]);
     const bottom = Math.max(...ys);
     for (let y = Math.floor(Math.min(...ys)); y < bottom; y++) {
@@ -67,7 +68,56 @@ function surfaceDomain(grid, ids) {
   const pixels = grid.pixels.filter(i => ids.has(cells[owner[i]].id));
   const active = cells.filter(c => ids.has(c.id));
   const weights = pixels.map(i => idwWeights(i%width+.5, Math.floor(i/width)+.5, active, 2.25/step));
-  return {pixels, active, weights};
+  const outline = surfaceOutline(active);
+  return {pixels, active, weights, outline};
+}
+
+// Adjacent H3 rings traverse shared edges in opposite directions. Keep only
+// the perimeter so the SVG mask has no seams between neighbouring cells.
+function surfaceOutline(cells) {
+  const edges = new Map();
+  for (const {ring} of cells) {
+    for (let j=1; j<ring.length; j++) {
+      const a=ring[j-1].join(","), b=ring[j].join(",");
+      if (!edges.delete(b+"|"+a)) edges.set(a+"|"+b,[a,b]);
+    }
+  }
+  const next = new Map(edges.values());
+  const paths = [];
+  for (const start of next.keys()) {
+    const points = [];
+    let p = start;
+    while (next.has(p)) {
+      points.push(p);
+      const target = next.get(p);
+      next.delete(p);
+      p = target;
+    }
+    paths.push("M"+points.join("L")+"Z");
+  }
+  return paths.join("");
+}
+
+// Locate the actual polygon first, then sample its closest pixel at the edge.
+function surfaceSample(grid, domain, x, y) {
+  const cell = domain.active.find(c => {
+    if (Math.abs(c.x-x)>1/grid.step || Math.abs(c.y-y)>1/grid.step) return false;
+    let inside = false;
+    for (let j=1; j<c.ring.length; j++) {
+      const [a,b] = c.ring[j-1], [u,v] = c.ring[j];
+      if ((b>y)!==(v>y) && x<a+(u-a)*(y-b)/(v-b)) inside = !inside;
+    }
+    return inside;
+  });
+  if (!cell) return null;
+  let best = Infinity, index;
+  for (let row=Math.floor(y)-1; row<=Math.floor(y)+1; row++) {
+    for (let col=Math.floor(x)-1; col<=Math.floor(x)+1; col++) {
+      const i = row*grid.width+col, d = (row+.5-y)**2+(col+.5-x)**2;
+      if (grid.cells[grid.owner[i]]===cell && d<best) { best=d; index=i; }
+    }
+  }
+  return index===undefined ? null : {cell,index};
 }
 
 function interpolateDensity(grid, domain, counts, observed) {
@@ -120,18 +170,24 @@ function contourPath({width,height},domain,field,stops) {
   return segments.join("");
 }
 
-function contourOverlay(grid,url,path,palette) {
+function surfaceOverlay(grid,url,path,palette,outline,clipId) {
   const svgNode = tag=>document.createElementNS("http://www.w3.org/2000/svg",tag);
   const svg = svgNode("svg");
   svg.setAttribute("viewBox",`0 0 ${grid.width} ${grid.height}`);
   svg.setAttribute("preserveAspectRatio","none");
   const image = svgNode("image");
+  const clip = svgNode("clipPath"), border = svgNode("path");
+  clip.id = clipId;
+  border.setAttribute("d",outline);
+  clip.append(border);
+  svg.append(clip);
+  image.setAttribute("clip-path","url(#"+clipId+")");
   image.setAttribute("href",url);
   image.setAttribute("width",grid.width);
   image.setAttribute("height",grid.height);
   svg.append(image);
   const dark = palette===surfacePalettes.Inferno;
-  for (const [color,width] of [[dark?"#271c30":"#fffbea",3],[dark?"#fff":"#30231e",1.5]]) {
+  if (path) for (const [color,width] of [[dark?"#271c30":"#fffbea",3],[dark?"#fff":"#30231e",1.5]]) {
     const line = svgNode("path");
     line.setAttribute("d",path);
     line.setAttribute("fill","none");
@@ -161,6 +217,18 @@ function drawSurface(grid,domain,field,stops,palette) {
     for (let c=0; c<3; c++)
       image.data[4*i+c] = colors[k-1][c]*(1-t)+colors[k][c]*t;
     image.data[4*i+3] = 255;
+  }
+  // Supply a one-pixel colour margin for bilinear filtering beneath the SVG clip.
+  // The numerical field, its mask and the scale statistics stay unchanged.
+  if (domain.outline) {
+    const rgba = new Uint32Array(image.data.buffer);
+    for (const i of domain.pixels) {
+      if (!rgba[i]) continue;
+      for (const dy of [-grid.width,0,grid.width]) for (const dx of [-1,0,1]) {
+        const j = i+dy+dx;
+        if (!rgba[j]) rgba[j] = rgba[i];
+      }
+    }
   }
   ctx.putImageData(image,0,0);
   return canvas.toDataURL();
@@ -221,12 +289,11 @@ function configureSurface(map,features,demand) {
 
   function inspect(event) {
     if (!state || !event.latlng) return;
-    const [x,y] = grid.project([event.latlng.lat,event.latlng.lng]).map(Math.floor);
-    const i = y*grid.width+x;
-    const cell = x>=0 && y>=0 && x<grid.width && y<grid.height && grid.cells[grid.owner[i]];
+    const sample = surfaceSample(grid,domain,...grid.project([event.latlng.lat,event.latlng.lng]));
     const label = document.createElement("span");
-    if (!cell || !state.ids.has(cell.id)) label.textContent = "Ngoài phạm vi dữ liệu H3";
+    if (!sample) label.textContent = "Ngoài phạm vi dữ liệu H3";
     else {
+      const {cell,index:i} = sample;
       const n = state.result.cells.get(cell.id)||0;
       const lines = state.fields.map(([name,field])=>name+" ≈ "+format(field[i])+" đơn/km²/ngày");
       label.textContent = [...lines,n+" đơn ghi nhận trong ô · "+state.result.observed+" ngày quan sát"].join("\n");
@@ -298,9 +365,8 @@ function configureSurface(map,features,demand) {
       });
       for (const [,field] of fields) {
         const url = drawSurface(grid,domain,field,stops,palette);
-        const layer = contours
-          ? contourOverlay(grid,url,contourPath(grid,domain,field,stops),palette)
-          : L.imageOverlay(url,grid.bounds,{pane:"surface"});
+        const path = contours ? contourPath(grid,domain,field,stops) : "";
+        const layer = surfaceOverlay(grid,url,path,palette,domain.outline,"density-mask-"+layers.length);
         layers.push(layer.addTo(map));
       }
       opacity();

@@ -34,7 +34,7 @@ test("Gaussian integrates to orders per observed day and peaks at destination", 
 let painted;
 const surfaceSource = fs.readFileSync(require.resolve("../demo/surface.js"), "utf8");
 const api = vm.runInNewContext(source + surfaceSource +
-  "\n({contourPath,idwWeights,surfaceScale,surfaceGrid,surfaceDomain,coverage,interpolateDensity,drawSurface,surfacePalettes})", {
+  "\n({contourPath,idwWeights,surfaceScale,surfaceGrid,surfaceDomain,surfaceSample,coverage,interpolateDensity,drawSurface,surfacePalettes})", {
     document: {createElement: () => ({
       getContext: () => ({
         createImageData: (w,h) => ({data:new Uint8ClampedArray(4*w*h)}),
@@ -57,6 +57,16 @@ test("regional coverage retains zero counts but excludes other cells", () => {
   const ids = api.coverage(demand,"31");
   assert.ok(ids.size>0 && ids.size<features.length);
   const domain = api.surfaceDomain(g,ids);
+  assert.equal(g.pixels.length,24727);
+  assert.ok(domain.outline.startsWith("M") && domain.outline.endsWith("Z"));
+  assert.ok(domain.outline.split("M").length-1 < ids.size);
+  for (const cell of domain.active) {
+    const [u,v] = cell.ring[0];
+    const sample = api.surfaceSample(g,domain,.99*u+.01*cell.x,.99*v+.01*cell.y);
+    assert.equal(sample.cell.id,cell.id);
+    assert.equal(g.cells[g.owner[sample.index]].id,cell.id);
+  }
+  assert.equal(api.surfaceSample(g,domain,0,0),null);
   const zero = api.interpolateDensity(g,domain,new Map(),1);
   assert.ok(domain.pixels.every(i=>zero[i]===0));
   assert.ok(g.pixels.some(i=>Number.isNaN(zero[i])));

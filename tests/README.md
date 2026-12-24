@@ -4,6 +4,8 @@ Chạy các lệnh dưới đây từ thư mục gốc của dự án. Phần Py
 
 ## Kiểm tra dữ liệu và thống kê
 
+Cài thêm các thư viện tính mật độ bằng `python -m pip install -r requirements-notebooks.txt`.
+
 ```bash
 python -m unittest discover -s tests -v
 ```
@@ -13,10 +15,10 @@ Các bài kiểm thử đối chiếu số đơn theo ngày, cách xử lý ngà
 ## Kiểm tra Atlas
 
 ```bash
-node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js tests/test_atlas_routes.js tests/test_atlas_kde.js
+node --test tests/test_atlas_correlation.js tests/test_atlas_region_profile.js tests/test_atlas_routes.js tests/test_atlas_kde.js tests/test_atlas_tiles.js
 ```
 
-Bốn nhóm kiểm thử lần lượt kiểm tra tương quan, hồ sơ vùng, hành trình và mật độ. Khi sửa giao diện, mở thêm [Atlas trên máy](../README.md#chạy-trên-máy) để kiểm tra thao tác kéo bản đồ, phóng to và thay đổi bộ lọc.
+Năm nhóm kiểm thử bao gồm tương quan, hồ sơ vùng, hành trình, mật độ và tải lại nền bản đồ. Khi sửa giao diện, mở thêm [Atlas trên máy](../README.md#chạy-trên-máy) để kiểm tra thao tác kéo bản đồ, phóng to và thay đổi bộ lọc.
 
 ## So sánh KDE và IDW
 

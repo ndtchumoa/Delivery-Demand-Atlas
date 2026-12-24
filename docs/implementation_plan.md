@@ -13,7 +13,8 @@ Căn cứ phạm vi trong [đề cương đồ án](project_proposal.md), dự �
 | Tương quan và độ nhạy | Tính Pearson gốc, Pearson sau điều chỉnh theo trung vị cùng thứ và Δr trên cùng tập ngày ghép; tính lại riêng cho từng kỳ. | 12 cặp–kỳ, 163 và 98 ngày ghép; với cặp 31–165 trong cửa sổ đối chiếu, Pearson gốc 0,2518 và điều chỉnh 0,2401; \|Δr\| < 0,012 đối với mọi cặp trong hai kỳ. |
 | Bản đồ tương tác | Bản đồ H3, mật độ, bộ lọc ngày/vùng/AOI, phạm vi vùng quan sát, tra cứu ô, hồ sơ vùng, Pearson và hành trình minh họa thứ tự giao. | Các luồng chính đã được kiểm tra trực tiếp; kết quả hiển thị thống nhất với bảng phân tích, phân biệt ngày thiếu quan sát và ngày gán 0. Hành trình không phải tuyến đường GPS hoặc bài toán tối ưu lộ trình. |
 | Báo cáo | Hoàn thiện sáu chương, ba phụ lục, công thức, trích dẫn, bảng biểu, ảnh giao diện thực tế và ví dụ tính toán. | 40 trang A4, 23 bảng, 10 hình; nội dung đối chiếu được với dữ liệu, notebook và giao diện. Bản LaTeX, PDF và các tài nguyên biên dịch được cung cấp trong `reports/`. |
-| Nghiệm thu kỹ thuật | Tái tạo dữ liệu, kiểm thử tự động, thực thi notebook, kiểm tra trực tiếp giao diện và tái biên dịch báo cáo. | Khớp 7 CSV, 4 JSON/GeoJSON thống kê và dữ liệu 31.415 lượt giao; 40/40 kiểm thử, 2/2 notebook đạt; PDF biên dịch thành công. Chi tiết tại [biên bản nghiệm thu](acceptance_report.md). |
+| Nghiệm thu ban đầu | Tái tạo dữ liệu và báo cáo, kiểm tra giao diện và notebook. | [Biên bản ngày 18/12/2026](acceptance_report.md) ghi nhận kết quả tại commit `7225a13`. |
+| Cập nhật v1.3.0 · 24/12/2026 | Bổ sung notebook 03–05 và cắt lớp mật độ theo biên vector H3. | 293 ô H3 mức 8, 24.727 điểm ảnh trên lưới 80 m. Cả 30 giá trị của bảng KDE và IDW khớp báo cáo ở độ chính xác đã công bố. |
 
 ## Sản phẩm bàn giao
 
@@ -36,7 +37,7 @@ Căn cứ phạm vi trong [đề cương đồ án](project_proposal.md), dự �
 - [x] Phụ lục có ví dụ tính thống kê vùng 53 và Pearson cặp 31–165 trên tập ngày thực tế.
 - [x] Báo cáo giữ đúng phạm vi, giải thích lịch quy ước, quy tắc gán 0 và giới hạn diễn giải; không suy ra nhân quả hay công suất từ số đơn.
 - [x] Báo cáo có ảnh giao diện, danh mục bảng/hình và tài liệu tham khảo; tái biên dịch PDF thành công.
-- [x] Kiểm thử tự động đạt 40/40, hai notebook thực thi thành công; dữ liệu tái tạo khớp và các luồng chính trên trình duyệt đạt.
+- [x] v1.3.0 đạt 28/28 kiểm thử Python và 23/23 kiểm thử JavaScript. Cả 5 notebook chạy độc lập. Thực nghiệm `node tests/density_experiment.js` được chạy riêng để đối chiếu với notebook 05.
 - [x] README phản ánh đúng chức năng hệ thống, phạm vi bộ lọc và lệnh vận hành.
 
 **Trạng thái:** Hoàn thành toàn bộ hạng mục triển khai và nghiệm thu kỹ thuật theo đề cương. Dự án sẵn sàng chuẩn bị bản nộp; slide hoặc kịch bản demo được bổ sung nếu học phần yêu cầu.

@@ -1,5 +1,7 @@
 # Delivery Demand Atlas
 
+**v1.3.0 · 24/12/2026** — Đã hoàn thành triển khai và kiểm tra kỹ thuật. [Năm notebook](notebooks/README.md) tái lập phân tích từ CSV gốc. Bản đồ KDE và IDW dùng cùng lưới 80 m với báo cáo. [Xem trạng thái đề tài](docs/implementation_plan.md).
+
 **Trực quan hóa số đơn giao hàng tại Jilin trên lưới H3 và phân tích biến động theo thời gian**
 
 [Mở demo trực tuyến](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Kết quả](#kết-quả-phân-tích) · [Đọc báo cáo](reports/main.pdf) · [Xem notebook](notebooks/README.md) · [Chạy trên máy](#chạy-trên-máy)
@@ -18,7 +20,7 @@ Trong 163 ngày có dữ liệu, vùng 53 có trung vị cao nhất với **75 �
 | Mật độ giao hàng | Chọn **So sánh KDE và IDW** rồi kéo thanh phân cách để xem hai cách ước tính mật độ trên cùng khu vực. |
 | Hồ sơ vùng | So sánh trung vị và khoảng tứ phân vị giữa các thứ trong tuần. |
 | Tương quan giữa các vùng | Chọn hai vùng để xem số đơn từng ngày và hệ số tương quan Pearson. |
-| Hành trình giao hàng | Chọn ngày giao, mã người giao và khoảng giờ để xem thứ tự các điểm giao. |
+| Hành trình giao hàng | Lọc theo một ngày, khoảng ngày hoặc toàn kỳ, chọn thứ và khung giờ. Xem nhiều shipper theo màu hoặc phát lại từng hành trình trong ngày. |
 
 [Hướng dẫn sử dụng Atlas](demo/README.md)
 
@@ -67,7 +69,7 @@ Mở [http://127.0.0.1:8000](http://127.0.0.1:8000) trong trình duyệt. Nhấn
 | Thư mục | Nội dung |
 | --- | --- |
 | [data](data/README.md) | Dữ liệu gốc, ý nghĩa các trường và quy ước về ngày |
-| [notebooks](notebooks/README.md) | Phân tích chuỗi số đơn và chọn độ phân giải H3 |
+| [notebooks](notebooks/README.md) | Chuỗi số đơn, độ phủ H3, bản đồ KDE, nội suy IDW và so sánh vùng mật độ cao |
 | [src](src/README.md) | Các bước xử lý dữ liệu và tạo lại kết quả bằng Python |
 | [outputs](outputs/README.md) | Bảy bảng kết quả và cách đối chiếu số liệu |
 | [demo](demo/README.md) | Bản đồ tương tác và các tệp dữ liệu đi kèm |

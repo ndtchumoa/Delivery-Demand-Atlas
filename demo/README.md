@@ -1,5 +1,7 @@
 # Bản đồ giao hàng tại Jilin
 
+**v1.3.0** · Lớp KDE và IDW dùng lưới 80 m. Biên màu bám theo đa giác H3 khi phóng to. Xem [notebook 03–05](../notebooks/README.md) để tái lập kết quả từ CSV gốc.
+
 [Mở Atlas trực tuyến](https://ndtchumoa.github.io/Delivery-Demand-Atlas/) · [Chạy trên máy](../README.md#chạy-trên-máy)
 
 ## So sánh mật độ giao hàng
