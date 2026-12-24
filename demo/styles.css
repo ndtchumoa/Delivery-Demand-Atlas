@@ -92,6 +92,8 @@ dd { color: var(--accent); margin: 1px 0 0; font-size: 1.4rem; font-weight: 700;
 #legend li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .swatch, .chart_key span { display: inline-block; width: 13px; height: 13px; border-radius: 3px; border: 1px solid #59463d66; }
 .tile_status, .chart_key { padding: 0 17px 11px; }
+#tile_status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#tile_message { flex: 1 1 280px; }
 #chart { padding: 0 13px; }
 #chart line { vector-effect: non-scaling-stroke; stroke-width: 1px; }
 #chart svg { width: 100%; height: 150px; display: block; }

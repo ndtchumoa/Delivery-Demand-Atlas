@@ -7,17 +7,17 @@
   <title>Atlas nhu cầu giao hàng · Jilin</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=charts-3">
+  <link rel="stylesheet" href="./styles.css?v=1.2.1">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="./correlation.js"></script>
   <script defer src="./region_profile.js?v=charts-3"></script>
-  <script defer src="./regional.js?v=charts-3"></script>
+  <script defer src="./regional.js?v=1.2.1"></script>
   <script defer src="./density.js"></script>
   <script defer src="./surface.js?v=vector-2"></script>
   <script defer src="./kde.js"></script>
-  <script defer src="./routes.js"></script>
-  <script defer src="./app.js?v=charts-3"></script>
+  <script defer src="./routes.js?v=1.2.1"></script>
+  <script defer src="./app.js?v=1.2.1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -172,7 +172,10 @@
           <span class="legend_item"><span class="swatch shared_swatch"></span>Ô có đơn từ nhiều vùng</span>
         </div>
         <p id="zoom_hint" class="hint tile_status">Cuộn để thu phóng. <span id="cell_keys">Khi ô H3 có tiêu điểm, dùng phím mũi tên để duyệt theo mã ô và Enter để chọn.</span></p>
-        <p id="tile_status" class="hint tile_status" role="status" hidden>Nền OpenStreetMap tải chưa đầy đủ. Các lớp dữ liệu vẫn dùng được.</p>
+        <div id="tile_status" class="hint tile_status" hidden>
+          <span id="tile_message" role="status"></span>
+          <button id="tile_retry" type="button">Tải lại nền bản đồ</button>
+        </div>
       </section>
 
       <section class="card detail profile_body" id="route_detail" tabindex="-1" hidden>

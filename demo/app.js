@@ -101,6 +101,47 @@ function drawChart(series) {
   chart.append(svg, labels);
 }
 
+function monitorTiles(layer) {
+  const failed = new Set();
+  const retry = el("tile_retry");
+  let slowTimer;
+  function show(message) {
+    el("tile_status").hidden = false;
+    el("tile_message").textContent = message + " Lưới H3 toàn kỳ hiển thị ở nơi thiếu nền.";
+  }
+  layer.on("loading", () => {
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(() => {
+      retry.disabled = false;
+      if (!failed.size) show("OpenStreetMap đang tải chậm.");
+    }, 4000);
+  });
+  layer.on("tileerror", ({tile}) => {
+    failed.add(tile);
+    tile.style.visibility = "hidden";
+    retry.disabled = false;
+    show("Không tải được một số ô nền OpenStreetMap. Kiểm tra kết nối hoặc DNS.");
+  });
+  layer.on("tileunload", ({tile}) => {
+    if (failed.delete(tile) && !failed.size && !layer.isLoading()) el("tile_status").hidden = true;
+  });
+  layer.on("load", () => {
+    clearTimeout(slowTimer);
+    retry.disabled = false;
+    el("tile_status").hidden = !failed.size;
+  });
+  function reload() {
+    retry.disabled = true;
+    failed.clear();
+    show("Đang tải lại OpenStreetMap.");
+    layer.redraw();
+  }
+  retry.addEventListener("click", reload);
+  window.addEventListener("online", () => {
+    if (failed.size) reload();
+  });
+}
+
 function initialize(geometry, demand, correlationData, profileData) {
   const calendar = Object.keys(demand.calendar).sort();
   if (!calendar.length || !geometry.features.length) throw new Error("Dữ liệu bản đồ trống.");
@@ -109,17 +150,23 @@ function initialize(geometry, demand, correlationData, profileData) {
   const end = calendar.at(-1);
   const features = new Map(geometry.features.map(feature => [feature.id, feature]));
   const map = L.map("map", { scrollWheelZoom: true, touchZoom: true, minZoom: 3, zoomSnap: .25 });
+  // Keep the local observation grid below opaque OSM tiles and all analysis layers.
+  const backdrop = map.createPane("observationGrid");
+  backdrop.style.zIndex = "190";
+  backdrop.style.pointerEvents = "none";
+  const grid = L.geoJSON(geometry, {
+    pane: "observationGrid", interactive: false,
+    style: {color: "#a69988", weight: 1, opacity: 0.55, fillColor: "#ffffff", fillOpacity: 0.48},
+  }).addTo(map);
   const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    updateWhenIdle: true, updateWhenZooming: false,
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
-  let tileFailed = false;
-  tileLayer.on("loading", () => { tileFailed = false; });
-  tileLayer.on("tileerror", () => { tileFailed = true; el("tile_status").hidden = false; });
-  tileLayer.on("load", () => { el("tile_status").hidden = !tileFailed; });
+  monitorTiles(tileLayer);
   tileLayer.addTo(map);
 
-  const bounds = L.geoJSON(geometry).getBounds();
+  const bounds = grid.getBounds();
   function fitMap() {
     map.fitBounds(bounds, { padding: [22, 22], maxZoom: 14 });
   }
